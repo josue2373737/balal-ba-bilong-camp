@@ -18,11 +18,14 @@ export const Route = createFileRoute("/admin")({
 function Admin() {
   const queryClient = useQueryClient();
   const [hydrated, setHydrated] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [info, setInfo] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     setHydrated(true);
     void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => { setSignedIn(!!session); void queryClient.invalidateQueries({ queryKey: ["is-admin"] }); });
+    const { data } = supabase.auth.onAuthStateChange((event, session) => { if (event === "PASSWORD_RECOVERY") setRecovery(true); setSignedIn(!!session); void queryClient.invalidateQueries({ queryKey: ["is-admin"] }); });
     return () => data.subscription.unsubscribe();
   }, [queryClient]);
   const admin = useQuery({ queryKey: ["is-admin"], queryFn: isAdmin, enabled: hydrated && signedIn });
@@ -41,6 +44,24 @@ function Admin() {
     setBusy(false);
   }
 
+  async function forgot() {
+    setError(""); setInfo("");
+    if (!email) { setError("Saisissez d’abord votre e-mail ci-dessus."); return; }
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/admin` });
+    setBusy(false);
+    if (error) setError("Envoi impossible pour le moment. Réessayez dans quelques minutes.");
+    else setInfo("Si ce compte existe, un e-mail avec un lien vient d’être envoyé.");
+  }
+
+  async function saveNewPassword(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError("");
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setBusy(false);
+    if (error) { setError("Mot de passe refusé : choisissez-en un plus long (12 caractères ou plus)."); return; }
+    setRecovery(false); setNewPassword(""); setInfo("Mot de passe modifié.");
+  }
+
   async function analyze() {
     setBusy(true); setError(""); setProgress("Préparation…");
     try {
@@ -57,18 +78,26 @@ function Admin() {
       <h1 className="text-4xl text-foreground">Administration</h1>
       <p className="mt-2 text-foreground/80"><Link to="/" className="underline underline-offset-4">← Retour au site</Link></p>
 
+      {recovery && signedIn && (
+        <form onSubmit={saveNewPassword} className="mt-8 space-y-4">
+          <div className="space-y-2"><Label htmlFor="new-password">Nouveau mot de passe</Label><Input id="new-password" type="password" autoComplete="new-password" minLength={12} required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></div>
+          <Button type="submit" disabled={busy}>{busy && <LoaderCircle className="animate-spin motion-reduce:animate-none" />} Enregistrer le mot de passe</Button>
+        </form>
+      )}
+
       {!signedIn && (
         <form onSubmit={login} className="mt-8 space-y-4">
           <div className="space-y-2"><Label htmlFor="admin-email">E-mail</Label><Input id="admin-email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div className="space-y-2"><Label htmlFor="admin-password">Mot de passe</Label><Input id="admin-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
           <Button type="submit" disabled={busy}>{busy && <LoaderCircle className="animate-spin motion-reduce:animate-none" />} Se connecter</Button>
+          <p><button type="button" onClick={forgot} className="text-sm underline underline-offset-4">Mot de passe oublié ?</button></p>
         </form>
       )}
 
-      {signedIn && admin.isPending && <p className="mt-8 text-muted-foreground">Vérification…</p>}
+      {signedIn && !recovery && admin.isPending && <p className="mt-8 text-muted-foreground">Vérification…</p>}
       {signedIn && admin.data === false && <p role="alert" className="mt-8 text-destructive">Ce compte n’est pas administrateur.</p>}
 
-      {admin.data === true && (
+      {admin.data === true && !recovery && (
         <div className="mt-8 space-y-6">
           <section className="space-y-3 rounded-md border border-border bg-card p-6">
             <h2 className="text-2xl">Albums par visage</h2>
@@ -80,6 +109,7 @@ function Admin() {
           <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> Se déconnecter</Button>
         </div>
       )}
+      {info && <p role="status" className="mt-4 text-sm text-foreground">{info}</p>}
       {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
     </main>
   );
