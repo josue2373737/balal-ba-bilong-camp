@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { analyzeAllPhotos, isAdmin, loadPeople } from "@/lib/faces";
 import { loadMemories } from "@/lib/memories";
+import { addTeacher, listTeachers, removeTeacher } from "@/lib/teachings";
 import { staticPhotos } from "@/lib/static-photos";
 
 export const Route = createFileRoute("/admin")({
@@ -30,6 +31,19 @@ function Admin() {
   }, [queryClient]);
   const admin = useQuery({ queryKey: ["is-admin"], queryFn: isAdmin, enabled: hydrated && signedIn });
   const people = useQuery({ queryKey: ["people"], queryFn: loadPeople, enabled: admin.data === true });
+
+  const teachers = useQuery({ queryKey: ["teachers"], queryFn: listTeachers, enabled: admin.data === true });
+  const [teacherEmail, setTeacherEmail] = useState("");
+  async function addT(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError("");
+    try { await addTeacher(teacherEmail); setTeacherEmail(""); await queryClient.invalidateQueries({ queryKey: ["teachers"] }); }
+    catch (err) { setError((err as Error).message); }
+    setBusy(false);
+  }
+  async function removeT(userId: string) {
+    setError("");
+    try { await removeTeacher(userId); await queryClient.invalidateQueries({ queryKey: ["teachers"] }); } catch (err) { setError((err as Error).message); }
+  }
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -105,6 +119,23 @@ function Admin() {
             <p className="text-sm text-foreground/80">Les nouvelles photos sont analysées à l’envoi. Lancez l’analyse pour les photos plus anciennes ou si un envoi n’a pas été analysé.</p>
             <Button onClick={analyze} disabled={busy}>{busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <ScanFace />} Analyser les photos existantes</Button>
             {progress && <p role="status" className="text-sm text-foreground">{progress}</p>}
+          </section>
+          <section className="space-y-3 rounded-md border border-border bg-card p-6">
+            <h2 className="text-2xl">Encadreurs</h2>
+            <p className="text-sm text-foreground/80">Les encadreurs publient les enseignements dans l’espace <Link to="/enseignant" className="underline underline-offset-4">/enseignant</Link>. Créez d’abord leur compte dans Supabase (Authentication, Users), puis ajoutez leur e-mail ici.</p>
+            <ul className="space-y-2 text-sm">
+              {teachers.data?.map((t) => (
+                <li key={t.user_id} className="flex items-center justify-between gap-3 rounded-md bg-secondary/60 px-3 py-2">
+                  <span>{t.email}</span>
+                  <Button variant="ghost" size="sm" onClick={() => removeT(t.user_id)}>Retirer</Button>
+                </li>
+              ))}
+              {teachers.data && !teachers.data.length && <li className="text-muted-foreground">Aucun encadreur pour l’instant.</li>}
+            </ul>
+            <form onSubmit={addT} className="flex flex-wrap gap-2">
+              <Input type="email" required value={teacherEmail} onChange={(e) => setTeacherEmail(e.target.value)} placeholder="e-mail de l’encadreur" aria-label="E-mail de l’encadreur" className="max-w-xs" />
+              <Button type="submit" disabled={busy}>Ajouter</Button>
+            </form>
           </section>
           <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> Se déconnecter</Button>
         </div>

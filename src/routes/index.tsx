@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { Gallery } from "@/components/Gallery";
+import { LatestTeachings } from "@/components/LatestTeachings";
 const heroAsset = { url: "/photos/famille.jpg" };
 const logoAsset = { url: "/photos/logo.jpg" };
 
@@ -144,6 +145,8 @@ function Index() {
         </div>
       </section>
 
+      <LatestTeachings />
+
       <Gallery />
 
       <footer className="border-t-4 border-accent bg-foreground py-16 text-background">
@@ -205,7 +208,8 @@ function Index() {
           </div>
         </div>
         <p className="mx-auto mt-12 max-w-6xl px-6 text-xs text-background/60">
-          © {new Date().getFullYear()} Mahol Ma Ndap — Camp Biblique Balal ba Bilong.
+          © {new Date().getFullYear()} Mahol Ma Ndap — Camp Biblique Balal ba Bilong.{" "}
+          <a href="/enseignant" className="underline underline-offset-4 hover:text-background">Espace encadreur</a>
         </p>
       </footer>
     </div>

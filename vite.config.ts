@@ -24,6 +24,7 @@ export default defineConfig({
       cloudflare: {
         wrangler: {
           name: "balal-ba-bilong-camp",
+          ai: { binding: "AI" },
           vars: {
             SUPABASE_URL: SUPABASE_URL,
             SUPABASE_PUBLISHABLE_KEY: SUPABASE_PUBLISHABLE_KEY,

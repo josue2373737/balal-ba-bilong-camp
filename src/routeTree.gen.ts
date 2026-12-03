@@ -11,6 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as EnseignantRouteImport } from './routes/enseignant'
+import { Route as EnseignementsIndexRouteImport } from './routes/enseignements.index'
+import { Route as EnseignementsIdRouteImport } from './routes/enseignements.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +25,65 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnseignantRoute = EnseignantRouteImport.update({
+  id: '/enseignant',
+  path: '/enseignant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnseignementsIndexRoute = EnseignementsIndexRouteImport.update({
+  id: '/enseignements/',
+  path: '/enseignements/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnseignementsIdRoute = EnseignementsIdRouteImport.update({
+  id: '/enseignements/$id',
+  path: '/enseignements/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/enseignant': typeof EnseignantRoute
+  '/enseignements/$id': typeof EnseignementsIdRoute
+  '/enseignements/': typeof EnseignementsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/enseignant': typeof EnseignantRoute
+  '/enseignements/$id': typeof EnseignementsIdRoute
+  '/enseignements': typeof EnseignementsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/enseignant': typeof EnseignantRoute
+  '/enseignements/$id': typeof EnseignementsIdRoute
+  '/enseignements/': typeof EnseignementsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin'
+  fullPaths:
+    '/' | '/admin' | '/enseignant' | '/enseignements/$id' | '/enseignements/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin'
-  id: '__root__' | '/' | '/admin'
+  to: '/' | '/admin' | '/enseignant' | '/enseignements/$id' | '/enseignements'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/enseignant'
+    | '/enseignements/$id'
+    | '/enseignements/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  EnseignantRoute: typeof EnseignantRoute
+  EnseignementsIdRoute: typeof EnseignementsIdRoute
+  EnseignementsIndexRoute: typeof EnseignementsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +102,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/enseignant': {
+      id: '/enseignant'
+      path: '/enseignant'
+      fullPath: '/enseignant'
+      preLoaderRoute: typeof EnseignantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enseignements/': {
+      id: '/enseignements/'
+      path: '/enseignements'
+      fullPath: '/enseignements/'
+      preLoaderRoute: typeof EnseignementsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/enseignements/$id': {
+      id: '/enseignements/$id'
+      path: '/enseignements/$id'
+      fullPath: '/enseignements/$id'
+      preLoaderRoute: typeof EnseignementsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  EnseignantRoute: EnseignantRoute,
+  EnseignementsIdRoute: EnseignementsIdRoute,
+  EnseignementsIndexRoute: EnseignementsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
