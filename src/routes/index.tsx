@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -53,9 +54,10 @@ function Index() {
         <img
           src={heroAsset.url}
           alt="Photo de famille des participants du camp biblique Balal ba Bilong"
-          className="absolute inset-0 size-full object-cover"
+          className="dawn-photo absolute inset-0 size-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/55 to-foreground/10" />
+        <div aria-hidden="true" className="dawn-glow pointer-events-none absolute inset-0" />
         <div className="absolute left-6 top-6 z-10 rounded-xl bg-background px-4 py-3 shadow-soft">
           <img src={logoAsset.url} alt="Logo Mahol Ma Ndap" className="h-10 w-auto sm:h-12" />
         </div>
@@ -63,22 +65,22 @@ function Index() {
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 pb-14 pt-32 lg:flex-row lg:items-end lg:justify-between lg:pb-20">
           <div>
             <h1 className="text-background">
-              <span className="block text-2xl font-semibold sm:text-3xl">Camp biblique</span>
-              <span className="mt-2 block animate-in fade-in slide-in-from-bottom-6 fill-mode-backwards text-[clamp(3.25rem,14vw,9.5rem)] font-extrabold leading-[0.9] duration-700 motion-reduce:animate-none">
+              <span className="soft-rise block text-2xl font-semibold sm:text-3xl" style={{ "--d": "0.5s" } as CSSProperties}>Camp biblique</span>
+              <span className="soft-rise mt-2 block text-[clamp(3.25rem,14vw,9.5rem)] font-extrabold leading-[0.9]" style={{ "--d": "0.9s" } as CSSProperties}>
                 Balal
               </span>
-              <span className="block animate-in fade-in slide-in-from-bottom-6 fill-mode-backwards text-[clamp(3.25rem,14vw,9.5rem)] font-extrabold leading-[0.9] delay-150 duration-700 motion-reduce:animate-none">
+              <span className="soft-rise block text-[clamp(3.25rem,14vw,9.5rem)] font-extrabold leading-[0.9]" style={{ "--d": "1.3s" } as CSSProperties}>
                 ba Bilong
               </span>
             </h1>
-            <p className="mt-6 text-lg font-semibold text-accent">Organisé par Mahol Ma Ndap</p>
-            <p className="mt-3 max-w-md text-lg text-background/90">
+            <p className="soft-rise mt-6 text-lg font-semibold text-accent" style={{ "--d": "1.8s" } as CSSProperties}>Organisé par Mahol Ma Ndap</p>
+            <p className="soft-rise mt-3 max-w-md text-lg text-background/90" style={{ "--d": "2.1s" } as CSSProperties}>
               « Venez à l'écart et reposez-vous un peu. » (Marc 6.31) Une semaine pour respirer,
               prier et grandir ensemble dans la Parole.
             </p>
           </div>
 
-          <div className="w-full shrink-0 rounded-md rounded-tl-[2.5rem] bg-accent p-7 text-accent-foreground shadow-soft lg:w-80">
+          <div className="soft-rise w-full shrink-0 rounded-md rounded-tl-[2.5rem] bg-accent p-7 text-accent-foreground shadow-soft lg:w-80" style={{ "--d": "2.5s" } as CSSProperties}>
             <p className="flex items-center gap-2 text-sm font-semibold">
               <CalendarDays className="size-4" /> Prochaine édition
             </p>

@@ -191,7 +191,7 @@ export function Gallery() {
       </div>
 
       {current && (
-        <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-foreground/95 p-4 lg:flex-row lg:items-center lg:gap-6" onClick={close} role="dialog" aria-modal="true" aria-label={current.alt}>
+        <div className="gentle-in fixed inset-0 z-50 flex flex-col overflow-y-auto bg-foreground/95 p-4 lg:flex-row lg:items-center lg:gap-6" onClick={close} role="dialog" aria-modal="true" aria-label={current.alt}>
           <Button variant="ghost" size="icon" onClick={close} aria-label="Fermer" className="fixed right-5 top-5 z-10 rounded-full bg-background/10 text-background hover:bg-background/20"><X className="size-5" /></Button>
           <div className="relative flex flex-1 items-center justify-center py-12">
             <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); prev(); }} aria-label="Photo précédente" className="absolute left-0 rounded-full bg-background/10 text-background hover:bg-background/20"><ChevronLeft className="size-6" /></Button>

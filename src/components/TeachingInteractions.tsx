@@ -10,6 +10,7 @@ export function TeachingInteractions({ teaching, canModerate }: { teaching: Teac
   const qc = useQueryClient();
   const [likes, setLikes] = useState(teaching.likes_count);
   const [liked, setLiked] = useState(() => likedIds().has(teaching.id));
+  const [pulse, setPulse] = useState(0);
   const [author, setAuthor] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,7 +20,7 @@ export function TeachingInteractions({ teaching, canModerate }: { teaching: Teac
 
   async function like() {
     setError("");
-    try { const r = await toggleLike(teaching.id); setLiked(r.liked); setLikes(r.likes); } catch (e) { setError((e as Error).message); }
+    try { const r = await toggleLike(teaching.id); setLiked(r.liked); setLikes(r.likes); if (r.liked) setPulse((n) => n + 1); } catch (e) { setError((e as Error).message); }
   }
   async function submit(e: FormEvent) {
     e.preventDefault(); if (busy) return;
@@ -36,7 +37,7 @@ export function TeachingInteractions({ teaching, canModerate }: { teaching: Teac
   return (
     <section className="mt-12 space-y-6 border-t border-border pt-8">
       <div className="flex flex-wrap gap-3">
-        <Button variant={liked ? "default" : "outline"} onClick={like} aria-pressed={liked}><Heart className={liked ? "fill-current" : ""} /> {likes}</Button>
+        <Button variant={liked ? "default" : "outline"} onClick={like} aria-pressed={liked}><Heart key={pulse} className={`${liked ? "fill-current" : ""} ${pulse > 0 && liked ? "bloom" : ""}`} /> {likes}</Button>
         <Button variant="outline" asChild>
           <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer"><Share2 /> Partager sur WhatsApp</a>
         </Button>

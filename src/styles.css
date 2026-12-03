@@ -172,3 +172,24 @@
     letter-spacing: -0.02em;
   }
 }
+
+
+/* Mouvement doux « lumière du matin » : tout est coupé si l'appareil demande moins d'animations. */
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-photo { animation: dawn-photo 3.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .dawn-glow {
+    background: radial-gradient(120% 85% at 50% 105%, color-mix(in oklab, var(--color-accent) 80%, transparent), transparent 68%);
+    animation: dawn-glow 4s ease-out both;
+  }
+  .soft-rise { animation: soft-rise 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0s); }
+  .page-in { animation: page-in 0.5s ease-out both; }
+  .gentle-in { animation: page-in 0.35s ease-out both; }
+  .bloom { animation: bloom 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .lift { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s; }
+  .lift:hover { transform: translateY(-3px); }
+}
+@keyframes dawn-photo { from { transform: scale(1.07); filter: brightness(0.5) saturate(0.75); } to { transform: none; filter: none; } }
+@keyframes dawn-glow { from { opacity: 0.9; } to { opacity: 0; } }
+@keyframes soft-rise { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bloom { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }

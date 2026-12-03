@@ -35,7 +35,7 @@ function TeachingsPage() {
           <ul className="mt-4 space-y-4">
             {items.map((t) => (
               <li key={t.id}>
-                <Link to="/enseignements/$id" params={{ id: t.id }} className="block rounded-md border border-border bg-card p-5 shadow-soft transition hover:border-primary">
+                <Link to="/enseignements/$id" params={{ id: t.id }} className="lift block rounded-md border border-border bg-card p-5 shadow-soft transition hover:border-primary">
                   <div className="flex items-center gap-3 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 font-medium text-accent-foreground"><BookOpen className="size-4" /> Jour {t.day_number}</span>
                     {t.verse_ref && <span>{t.verse_ref}</span>}

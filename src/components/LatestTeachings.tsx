@@ -24,7 +24,7 @@ export function LatestTeachings() {
           <ul className="mt-12 grid gap-5 md:grid-cols-3">
             {latest.map((t) => (
               <li key={t.id}>
-                <Link to="/enseignements/$id" params={{ id: t.id }} className="flex h-full flex-col rounded-md border border-border bg-card p-6 shadow-soft transition hover:border-primary">
+                <Link to="/enseignements/$id" params={{ id: t.id }} className="lift flex h-full flex-col rounded-md border border-border bg-card p-6 shadow-soft transition hover:border-primary">
                   <span className="inline-flex w-fit items-center gap-1 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground"><BookOpen className="size-4" /> Jour {t.day_number}</span>
                   <h3 className="mt-4 text-2xl text-foreground">{t.title}</h3>
                   {t.verse_ref && <p className="mt-1 text-sm font-medium text-primary">{t.verse_ref}</p>}
