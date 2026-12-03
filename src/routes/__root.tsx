@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { MenuDrawer, MobileBar, Sidebar } from "@/components/SiteNav";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -126,12 +127,31 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
 
+  const isHome = pathname === "/";
+  const page = (
+    <div key={pathname} className={isHome ? undefined : "page-in"}>
+      <Outlet />
+    </div>
+  );
+
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div key={pathname} className={pathname === "/" ? undefined : "page-in"}>
-        <Outlet />
-      </div>
+      {isHome ? (
+        <>
+          <div className="fixed right-4 top-4 z-40">
+            <MenuDrawer floating />
+          </div>
+          {page}
+        </>
+      ) : (
+        <div className="lg:flex">
+          <Sidebar />
+          <div className="min-w-0 flex-1">
+            <MobileBar />
+            {page}
+          </div>
+        </div>
+      )}
     </QueryClientProvider>
   );
 }

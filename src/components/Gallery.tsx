@@ -59,7 +59,7 @@ function AdminRename({ person, onSaved }: { person: Person; onSaved: () => void 
   );
 }
 
-export function Gallery() {
+export function Gallery({ initialTab = "photos" }: { initialTab?: "photos" | "personnes" }) {
   const queryClient = useQueryClient();
   const [hydrated, setHydrated] = useState(false);
   const [mineId, setMineId] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function Gallery() {
   const people = useQuery({ queryKey: ["people"], queryFn: loadPeople, enabled: hydrated, staleTime: 5 * 60 * 1000 });
   const admin = useQuery({ queryKey: ["is-admin"], queryFn: isAdmin, enabled: hydrated, staleTime: 5 * 60 * 1000 });
   const allPhotos = [...(memories.data ?? []), ...photos];
-  const [tab, setTab] = useState("photos");
+  const [tab, setTab] = useState<string>(initialTab);
   const [albumId, setAlbumId] = useState<string | null>(null);
   const album = people.data?.find((p) => p.id === albumId);
   const albumKeys = useQuery({ queryKey: ["person-photos", albumId], queryFn: () => loadPersonKeys(albumId!), enabled: !!albumId });

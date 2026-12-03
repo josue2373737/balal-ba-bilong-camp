@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AlbumsRouteImport } from './routes/albums'
 import { Route as EnseignantRouteImport } from './routes/enseignant'
+import { Route as PhotosRouteImport } from './routes/photos'
 import { Route as EnseignementsIndexRouteImport } from './routes/enseignements.index'
 import { Route as EnseignementsIdRouteImport } from './routes/enseignements.$id'
 
@@ -25,9 +27,19 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlbumsRoute = AlbumsRouteImport.update({
+  id: '/albums',
+  path: '/albums',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnseignantRoute = EnseignantRouteImport.update({
   id: '/enseignant',
   path: '/enseignant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotosRoute = PhotosRouteImport.update({
+  id: '/photos',
+  path: '/photos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnseignementsIndexRoute = EnseignementsIndexRouteImport.update({
@@ -44,14 +56,18 @@ const EnseignementsIdRoute = EnseignementsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/albums': typeof AlbumsRoute
   '/enseignant': typeof EnseignantRoute
+  '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
   '/enseignements/': typeof EnseignementsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/albums': typeof AlbumsRoute
   '/enseignant': typeof EnseignantRoute
+  '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
   '/enseignements': typeof EnseignementsIndexRoute
 }
@@ -59,21 +75,38 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/albums': typeof AlbumsRoute
   '/enseignant': typeof EnseignantRoute
+  '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
   '/enseignements/': typeof EnseignementsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/admin' | '/enseignant' | '/enseignements/$id' | '/enseignements/'
+    | '/'
+    | '/admin'
+    | '/albums'
+    | '/enseignant'
+    | '/photos'
+    | '/enseignements/$id'
+    | '/enseignements/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/enseignant' | '/enseignements/$id' | '/enseignements'
+  to:
+    | '/'
+    | '/admin'
+    | '/albums'
+    | '/enseignant'
+    | '/photos'
+    | '/enseignements/$id'
+    | '/enseignements'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/albums'
     | '/enseignant'
+    | '/photos'
     | '/enseignements/$id'
     | '/enseignements/'
   fileRoutesById: FileRoutesById
@@ -81,7 +114,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AlbumsRoute: typeof AlbumsRoute
   EnseignantRoute: typeof EnseignantRoute
+  PhotosRoute: typeof PhotosRoute
   EnseignementsIdRoute: typeof EnseignementsIdRoute
   EnseignementsIndexRoute: typeof EnseignementsIndexRoute
 }
@@ -102,11 +137,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/albums': {
+      id: '/albums'
+      path: '/albums'
+      fullPath: '/albums'
+      preLoaderRoute: typeof AlbumsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/enseignant': {
       id: '/enseignant'
       path: '/enseignant'
       fullPath: '/enseignant'
       preLoaderRoute: typeof EnseignantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photos': {
+      id: '/photos'
+      path: '/photos'
+      fullPath: '/photos'
+      preLoaderRoute: typeof PhotosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enseignements/': {
@@ -129,7 +178,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AlbumsRoute: AlbumsRoute,
   EnseignantRoute: EnseignantRoute,
+  PhotosRoute: PhotosRoute,
   EnseignementsIdRoute: EnseignementsIdRoute,
   EnseignementsIndexRoute: EnseignementsIndexRoute,
 }
