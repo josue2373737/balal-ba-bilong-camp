@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { AuthGate } from "@/components/AuthGate";
 import { TeachingEditor } from "@/components/TeachingEditor";
+import { MeditationsManager } from "@/components/association/MeditationsManager";
 import { formatDate, isTeacher, listAllForTeachers, type Teaching } from "@/lib/teachings";
 
 export const Route = createFileRoute("/enseignant")({
@@ -47,6 +48,8 @@ function TeacherArea() {
         <TeachingEditor key={editing === "new" ? "new" : editing.id} teaching={editing === "new" ? null : editing} onDone={close} />
       ) : (
         <>
+          <MeditationsManager />
+          <h2 className="pt-4 text-2xl">Enseignements du camp</h2>
           <div className="flex flex-wrap gap-3">
             <Button onClick={() => setEditing("new")}><Plus /> Nouvel enseignement</Button>
             <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> Se déconnecter</Button>
