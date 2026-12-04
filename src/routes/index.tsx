@@ -1,20 +1,15 @@
-import type { CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  BookOpen,
-  CalendarDays,
-  CalendarHeart,
-  Images,
-  MapPin,
-  Tent,
-} from "lucide-react";
+import { ArrowRight, CalendarHeart, MapPin, Tent } from "lucide-react";
 
+import { FloatingPrints, type FloatingPrint } from "@/components/immersive/FloatingPrints";
+import { RubriqueIndex } from "@/components/immersive/RubriqueIndex";
+import { MemoryStrip } from "@/components/immersive/MemoryStrip";
 import { LatestTeachings } from "@/components/LatestTeachings";
-import { ReceptionCard } from "@/components/ReceptionCard";
 import { SiteFooter } from "@/components/SiteFooter";
-import { listReceptions, splitReceptions } from "@/lib/receptions";
+import { useParallax } from "@/hooks/use-parallax";
+import { formatReceptionDate, formatTime, listReceptions, splitReceptions } from "@/lib/receptions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,149 +33,122 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const rubriques = [
-  {
-    to: "/association",
-    icon: CalendarHeart,
-    title: "L'association",
-    text: "Qui reçoit, quand et où : le calendrier des réceptions de l'année.",
-  },
-  {
-    to: "/camp",
-    icon: Tent,
-    title: "Camp biblique",
-    text: "Balal ba Bilong, une semaine de communion chaque mois d'août.",
-  },
-  {
-    to: "/enseignements",
-    icon: BookOpen,
-    title: "Enseignements",
-    text: "La Parole expliquée par les encadreurs, à écouter et à lire.",
-  },
-  {
-    to: "/photos",
-    icon: Images,
-    title: "Photos et souvenirs",
-    text: "Les moments partagés, et votre album personnel.",
-  },
-] as const;
+const W = 960 / 432;
+
+/** Les vraies photos de la famille, suspendues à différentes profondeurs. */
+const heroPrints: FloatingPrint[] = [
+  { src: "/photos/p7.jpg", ratio: W, x: 22, y: 12, w: 13, depth: 0.15, rot: -7 },
+  { src: "/photos/p6.jpg", ratio: W, x: 40, y: 4, w: 11, depth: 0.3, rot: 5 },
+  { src: "/photos/famille.jpg", ratio: 4 / 3, x: 49, y: 15, w: 33, m: { x: 9, y: 13, w: 80 }, depth: 0.55, rot: -2.5 },
+  { src: "/photos/p4.jpg", ratio: W, x: 77, y: 9, w: 19, m: { x: 58, y: 3, w: 38 }, depth: 0.75, rot: 4 },
+  { src: "/photos/p8.jpg", ratio: W, x: 80, y: 43, w: 18, m: { x: 2, y: 58, w: 44 }, depth: 0.9, rot: -5 },
+  { src: "/photos/p1.jpg", ratio: W, x: 56, y: 62, w: 18, m: { x: 54, y: 64, w: 42 }, depth: 1, rot: 6 },
+];
 
 function Home() {
+  const hero = useRef<HTMLElement>(null);
+  useParallax(hero);
   const receptions = useQuery({ queryKey: ["receptions"], queryFn: listReceptions });
   const next = splitReceptions(receptions.data ?? []).upcoming[0];
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="relative flex min-h-[88svh] items-end overflow-hidden">
-        <img
-          src="/photos/famille.jpg"
-          alt="Photo de famille des membres de Mahol Ma Ndap"
-          className="dawn-photo absolute inset-0 size-full object-cover"
+      <header
+        ref={hero}
+        className="night-stage grain relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden"
+      >
+        <FloatingPrints prints={heroPrints} className="max-md:bottom-auto max-md:h-[56svh]" />
+        {/* voile qui assure la lisibilité du titre au-dessus des photos */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(to_top,var(--color-night)_18%,transparent_55%)] md:bg-[linear-gradient(to_right,var(--color-night)_22%,transparent_58%)]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/55 to-foreground/10" />
-        <div aria-hidden="true" className="dawn-glow pointer-events-none absolute inset-0" />
-        <div className="absolute left-6 top-6 z-10 rounded-xl bg-background px-4 py-3 shadow-soft">
-          <img src="/photos/logo.jpg" alt="Logo Mahol Ma Ndap" className="h-10 w-auto sm:h-12" />
+
+        <div className="absolute left-5 top-5 z-30 sm:left-8 sm:top-7">
+          <img
+            src="/photos/logo.jpg"
+            alt="Logo Mahol Ma Ndap"
+            className="h-11 w-auto rounded-xl bg-background px-3 py-2 shadow-soft sm:h-14"
+          />
         </div>
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 pb-14 pt-32 lg:pb-20">
-          <p
-            className="soft-rise text-2xl font-semibold text-accent sm:text-3xl"
-            style={{ "--d": "0.5s" } as CSSProperties}
+        <div className="relative z-20 mx-auto grid w-full max-w-7xl gap-8 px-5 pb-10 pt-[50svh] sm:px-8 md:pb-16 md:pt-40 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div
+            style={{
+              transform:
+                "translate3d(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 6px + var(--sp, 0) * 90px), 0)",
+            }}
           >
-            Association
-          </p>
-          <h1
-            className="soft-rise mt-2 text-[clamp(3.25rem,13vw,8.5rem)] font-extrabold leading-[0.9] text-background"
-            style={{ "--d": "0.9s" } as CSSProperties}
+            <p className="soft-rise text-lg font-medium text-accent sm:text-xl" style={{ "--d": "0.9s" } as CSSProperties}>
+              Une famille, toute l'année
+            </p>
+            <h1
+              className="soft-rise display-lit mt-3 text-[clamp(3.6rem,14vw,10rem)] font-extrabold leading-[0.82] tracking-[-0.045em]"
+              style={{ "--d": "1.1s" } as CSSProperties}
+            >
+              Mahol
+              <br />
+              Ma Ndap
+            </h1>
+            <p
+              className="soft-rise mt-6 max-w-md text-lg leading-relaxed text-night-foreground/80"
+              style={{ "--d": "1.5s" } as CSSProperties}
+            >
+              On se reçoit chez les uns et les autres, on part au camp chaque mois d'août, et la
+              Parole se partage au quotidien.
+            </p>
+          </div>
+
+          <aside
+            aria-label="Nos prochains rendez-vous"
+            className="soft-rise glass-night w-full rounded-[1.75rem] p-2 lg:w-[22rem]"
+            style={{ "--d": "1.9s" } as CSSProperties}
           >
-            Mahol
-            <br />
-            Ma Ndap
-          </h1>
-          <p
-            className="soft-rise mt-6 max-w-lg text-lg text-background/90"
-            style={{ "--d": "1.4s" } as CSSProperties}
-          >
-            Une famille qui se retrouve toute l'année : réceptions chez les uns et les autres, camp
-            biblique chaque été, et la Parole partagée au quotidien.
-          </p>
+            <Link to="/association" className="press group block rounded-[1.35rem] p-4 hover:bg-white/5">
+              <span className="flex items-center gap-2 text-sm text-night-foreground/70">
+                <CalendarHeart className="size-4 text-accent" /> Prochaine réception
+              </span>
+              {next ? (
+                <>
+                  <span className="mt-1.5 block font-display text-2xl font-bold leading-tight">
+                    Chez {next.host_name}
+                  </span>
+                  <span className="mt-1 block text-sm text-night-foreground/75">
+                    {formatReceptionDate(next.reception_date)}
+                    {next.start_time ? `, ${formatTime(next.start_time)}` : ""}
+                    {next.place ? ` à ${next.place}` : ""}
+                  </span>
+                </>
+              ) : (
+                <span className="mt-1.5 block font-display text-2xl font-bold leading-tight">
+                  {receptions.isPending ? "Chargement…" : "Bientôt annoncée"}
+                </span>
+              )}
+            </Link>
+            <div className="mx-4 border-t border-dashed border-white/15" />
+            <Link to="/camp" className="press group flex items-end justify-between gap-4 rounded-[1.35rem] p-4 hover:bg-white/5">
+              <span>
+                <span className="flex items-center gap-2 text-sm text-night-foreground/70">
+                  <Tent className="size-4 text-accent" /> Camp Balal ba Bilong
+                </span>
+                <span className="mt-1.5 block font-display text-3xl font-extrabold leading-none tracking-tight text-accent">
+                  24–30 août
+                </span>
+                <span className="mt-2 flex items-center gap-1.5 text-sm text-night-foreground/75">
+                  <MapPin className="size-3.5" /> Mbalmayo, quartier Obeck
+                </span>
+              </span>
+              <ArrowRight className="mb-1 size-5 shrink-0 text-night-foreground/60 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+            </Link>
+          </aside>
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
-          Nos prochains rendez-vous
-        </h2>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <div>
-            {next ? (
-              <ReceptionCard r={next} highlight />
-            ) : (
-              <article className="h-full rounded-md rounded-tl-[2.5rem] bg-accent p-6 text-accent-foreground shadow-soft">
-                <p className="flex items-center gap-2 text-sm font-semibold">
-                  <CalendarHeart className="size-4" /> Prochaine réception
-                </p>
-                <p className="mt-3 font-display text-2xl font-bold leading-tight">
-                  {receptions.isPending ? "Chargement…" : "Bientôt annoncée"}
-                </p>
-              </article>
-            )}
-            <Link
-              to="/association"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Tout le calendrier <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div>
-            <article className="rounded-md border border-border bg-card p-6 shadow-soft">
-              <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <CalendarDays className="size-4" /> Camp biblique Balal ba Bilong
-              </p>
-              <p className="mt-3 font-display text-4xl font-extrabold leading-none tracking-tight text-foreground">
-                24–30 août
-              </p>
-              <p className="mt-3 flex items-center gap-2 font-medium text-foreground/80">
-                <MapPin className="size-4 shrink-0" /> Mbalmayo, quartier Obeck
-              </p>
-            </article>
-            <Link
-              to="/camp"
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Découvrir le camp <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 pb-24">
-        <h2 className="max-w-3xl text-4xl leading-[1.05] text-foreground sm:text-5xl">
-          Tout Mahol, au même endroit
-        </h2>
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {rubriques.map(({ to, icon: Icon, title, text }) => (
-            <li key={to}>
-              <Link
-                to={to}
-                className="lift group flex h-full flex-col rounded-md border border-border bg-card p-6 shadow-soft transition hover:border-primary"
-              >
-                <span className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  <Icon className="size-6" />
-                </span>
-                <span className="mt-5 font-display text-2xl font-bold text-foreground">
-                  {title}
-                </span>
-                <span className="mt-2 flex-1 text-foreground/75">{text}</span>
-                <ArrowRight className="mt-5 size-5 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <RubriqueIndex />
 
       <LatestTeachings />
+
+      <MemoryStrip />
 
       <SiteFooter />
     </div>
