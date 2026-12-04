@@ -5,6 +5,7 @@ export type Reception = {
   start_time: string | null; // HH:MM:SS
   place: string;
   notes: string;
+  summary: string; // bilan de la rencontre
 };
 
 /** Date du jour au format AAAA-MM-JJ, à l'heure locale du visiteur. */

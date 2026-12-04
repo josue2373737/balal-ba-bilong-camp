@@ -9,6 +9,7 @@ const r = (id: string, reception_date: string): Reception => ({
   start_time: null,
   place: "",
   notes: "",
+  summary: "",
 });
 
 test("sépare les réceptions à venir (dont aujourd'hui) et passées, les plus récentes d'abord", () => {

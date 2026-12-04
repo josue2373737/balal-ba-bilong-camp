@@ -1,18 +1,16 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, CalendarHeart, FolderKanban, MessageCircle, Wallet } from "lucide-react";
+import { ArrowRight, CalendarHeart, FolderKanban, Wallet } from "lucide-react";
 
 import { FloatingPrints, type FloatingPrint } from "@/components/immersive/FloatingPrints";
 import { MeditationSpace } from "@/components/association/MeditationSpace";
 import { MembersWord } from "@/components/association/MembersDialog";
 import { FinancesPanel } from "@/components/association/FinancesPanel";
 import { ProjectsPanel } from "@/components/association/ProjectsPanel";
-import { ReceptionCard } from "@/components/ReceptionCard";
+import { RencontresPanel } from "@/components/association/RencontresPanel";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useParallax } from "@/hooks/use-parallax";
-import { listReceptions, splitReceptions } from "@/lib/receptions";
 
 export const Route = createFileRoute("/association")({
   head: () => ({
@@ -240,7 +238,7 @@ function AssociationPage() {
           </TabsList>
 
           <TabsContent value="rencontres" className="mt-10">
-            <Rencontres />
+            <RencontresPanel />
           </TabsContent>
           <TabsContent value="finances" className="mt-10">
             <h2 className="sr-only">Finances</h2>
@@ -254,87 +252,5 @@ function AssociationPage() {
       </main>
       <SiteFooter />
     </div>
-  );
-}
-
-function Rencontres() {
-  const q = useQuery({ queryKey: ["receptions"], queryFn: listReceptions });
-  const { upcoming, past } = splitReceptions(q.data ?? []);
-  const [next, ...later] = upcoming;
-
-  return (
-    <>
-      <section aria-labelledby="prochaine">
-        <h2 id="prochaine" className="text-3xl text-foreground sm:text-4xl">
-          Prochaine rencontre
-        </h2>
-        {q.isPending && (
-          <div className="mt-6 h-44 max-w-2xl animate-pulse rounded-[1.25rem] bg-secondary" />
-        )}
-        {q.isError && (
-          <p role="alert" className="mt-6 text-destructive">
-            Le calendrier n'a pas pu être chargé. Réessayez dans un instant.
-          </p>
-        )}
-        {q.data && !next && (
-          <p className="mt-6 rounded-[1.25rem] border border-dashed border-foreground/20 p-8 text-muted-foreground">
-            La prochaine rencontre sera annoncée ici très bientôt.
-          </p>
-        )}
-        {next && (
-          <div className="soft-rise mt-6 max-w-2xl">
-            <ReceptionCard r={next} highlight />
-          </div>
-        )}
-      </section>
-
-      <div className="mt-16 grid gap-16 lg:grid-cols-2">
-        {later.length > 0 && (
-          <section aria-labelledby="ensuite">
-            <h2 id="ensuite" className="text-2xl text-foreground">
-              Ensuite
-            </h2>
-            <ol className="relative mt-6 space-y-4 before:absolute before:bottom-6 before:left-[52px] before:top-6 before:w-px before:bg-primary/20">
-              {later.map((r) => (
-                <li key={r.id} className="reveal relative">
-                  <ReceptionCard r={r} />
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-        {past.length > 0 && (
-          <section aria-labelledby="passees">
-            <h2 id="passees" className="text-2xl text-foreground">
-              Rencontres passées
-            </h2>
-            <ul className="mt-6 divide-y divide-foreground/10">
-              {past.map((r) => (
-                <li key={r.id}>
-                  <ReceptionCard r={r} past />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-
-      <section className="night-stage grain relative mt-20 overflow-hidden rounded-[2rem] p-8 sm:p-12">
-        <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
-          <div>
-            <h2 className="text-3xl sm:text-4xl">Vous souhaitez recevoir l'association ?</h2>
-            <p className="mt-3 max-w-prose text-night-foreground/80">
-              Écrivez-nous sur WhatsApp pour proposer une date : nous l'ajouterons au calendrier.
-            </p>
-          </div>
-          <a
-            href="https://wa.me/237678672027"
-            className="press inline-flex w-fit items-center gap-2 rounded-full bg-accent px-6 py-3.5 font-semibold text-accent-foreground shadow-[0_16px_34px_-14px_var(--color-accent)]"
-          >
-            <MessageCircle className="size-5" /> Écrire sur WhatsApp
-          </a>
-        </div>
-      </section>
-    </>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { Images, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { ReceptionMemoriesEditor } from "@/components/association/ReceptionMemoriesEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +24,7 @@ export function ReceptionsAdmin() {
   const [form, setForm] = useState(empty);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
   const set = (k: keyof typeof empty) => (e: { target: { value: string } }) =>
     setForm({ ...form, [k]: e.target.value });
 
@@ -58,7 +60,9 @@ export function ReceptionsAdmin() {
     <section className="space-y-4 rounded-md border border-border bg-card p-6">
       <h2 className="text-2xl">Réceptions de l'association</h2>
       <p className="text-sm text-foreground/80">
-        Les réceptions ajoutées ici apparaissent sur la page Association et sur l'accueil.
+        Les réceptions ajoutées ici apparaissent sur la page Association et sur l'accueil. Après une
+        rencontre, ouvrez « Bilan et souvenirs » pour publier le compte rendu, les photos et les
+        vidéos courtes.
       </p>
 
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
@@ -134,23 +138,33 @@ export function ReceptionsAdmin() {
               </h3>
               <ul className="mt-2 space-y-2 text-sm">
                 {items.map((r) => (
-                  <li
-                    key={r.id}
-                    className="flex items-center justify-between gap-3 rounded-md bg-secondary/60 px-3 py-2"
-                  >
-                    <span>
-                      <strong>{r.host_name}</strong> — {formatReceptionDate(r.reception_date)}
-                      {r.start_time ? `, ${formatTime(r.start_time)}` : ""}
-                      {r.place ? ` · ${r.place}` : ""}
-                    </span>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => remove(r.id)}
-                      aria-label={`Supprimer la réception chez ${r.host_name}`}
-                    >
-                      <Trash2 />
-                    </Button>
+                  <li key={r.id} className="space-y-2">
+                    <div className="flex items-center justify-between gap-3 rounded-md bg-secondary/60 px-3 py-2">
+                      <span>
+                        <strong>{r.host_name}</strong> — {formatReceptionDate(r.reception_date)}
+                        {r.start_time ? `, ${formatTime(r.start_time)}` : ""}
+                        {r.place ? ` · ${r.place}` : ""}
+                      </span>
+                      <span className="flex shrink-0">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setOpenId(openId === r.id ? null : r.id)}
+                          aria-expanded={openId === r.id}
+                        >
+                          <Images /> Bilan et souvenirs
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => remove(r.id)}
+                          aria-label={`Supprimer la réception chez ${r.host_name}`}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </span>
+                    </div>
+                    {openId === r.id && <ReceptionMemoriesEditor r={r} />}
                   </li>
                 ))}
               </ul>
