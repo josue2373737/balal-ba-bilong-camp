@@ -1,30 +1,65 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Home, Images, Menu, UsersRound } from "lucide-react";
+import { BookOpen, CalendarHeart, Home, Images, Menu, Tent, UsersRound } from "lucide-react";
 import { useState } from "react";
 
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
-const items = [
-  { to: "/", label: "Accueil", icon: Home },
-  { to: "/enseignements", label: "Enseignements", icon: BookOpen },
-  { to: "/photos", label: "Photos", icon: Images },
-  { to: "/albums", label: "Albums", icon: UsersRound },
-] as const;
+type Item = {
+  to: "/" | "/camp" | "/association" | "/enseignements" | "/photos" | "/albums";
+  label: string;
+  icon: typeof Home;
+};
+
+const sections: { title?: string; items: Item[] }[] = [
+  {
+    items: [
+      { to: "/", label: "Accueil", icon: Home },
+      { to: "/camp", label: "Camp biblique", icon: Tent },
+      { to: "/association", label: "Association", icon: CalendarHeart },
+      { to: "/enseignements", label: "Enseignements", icon: BookOpen },
+    ],
+  },
+  {
+    title: "Photos et souvenirs",
+    items: [
+      { to: "/photos", label: "Édition précédente", icon: Images },
+      { to: "/albums", label: "Albums", icon: UsersRound },
+    ],
+  },
+];
+
+const linkClass =
+  "flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground data-[status=active]:bg-primary data-[status=active]:text-primary-foreground";
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <nav aria-label="Menu principal" className="flex flex-col gap-1">
-      {items.map(({ to, label, icon: Icon }) => (
-        <Link
-          key={to}
-          to={to}
-          onClick={onNavigate}
-          activeOptions={{ exact: to === "/" }}
-          className="flex items-center gap-3 rounded-lg px-3 py-3 text-base font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground data-[status=active]:bg-primary data-[status=active]:text-primary-foreground"
-        >
-          <Icon className="size-5" aria-hidden="true" />
-          {label}
-        </Link>
+    <nav aria-label="Menu principal" className="flex flex-col gap-6">
+      {sections.map((section, i) => (
+        <div key={section.title ?? i} className="flex flex-col gap-1">
+          {section.title && (
+            <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {section.title}
+            </p>
+          )}
+          {section.items.map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              onClick={onNavigate}
+              activeOptions={{ exact: to === "/" }}
+              className={linkClass}
+            >
+              <Icon className="size-5" aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </div>
       ))}
     </nav>
   );
@@ -34,7 +69,7 @@ function Brand() {
   return (
     <Link to="/" className="flex items-center gap-3">
       <img src="/photos/logo.jpg" alt="" className="h-9 w-auto rounded" />
-      <span className="font-bold leading-tight text-foreground">Balal ba Bilong</span>
+      <span className="font-bold leading-tight text-foreground">Mahol Ma Ndap</span>
     </Link>
   );
 }
@@ -54,7 +89,9 @@ export function MenuDrawer({ floating = false }: { floating?: boolean }) {
         <Menu className="size-6" />
       </SheetTrigger>
       <SheetContent side="left" className="w-72 bg-background p-6">
-        <SheetTitle className="mb-6"><Brand /></SheetTitle>
+        <SheetTitle className="mb-6">
+          <Brand />
+        </SheetTitle>
         <SheetDescription className="sr-only">Navigation du site</SheetDescription>
         <NavList onNavigate={() => setOpen(false)} />
       </SheetContent>

@@ -21,8 +21,8 @@ function TeachingsPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground"><Link to="/" className="underline underline-offset-4">← Camp Balal ba Bilong</Link></p>
-      <h1 className="mt-4 text-4xl text-foreground sm:text-5xl">Les enseignements du camp</h1>
+      <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">Enseignements quotidiens</p>
+      <h1 className="mt-2 text-4xl text-foreground sm:text-5xl">Les enseignements du camp</h1>
       <p className="mt-3 max-w-prose text-lg text-foreground/80">Chaque jour, les encadreurs partagent la Parole. Retrouvez ici leurs explications, lisez-les, aimez-les et partagez votre méditation.</p>
 
       {q.isPending && <p className="mt-10 text-muted-foreground">Chargement…</p>}

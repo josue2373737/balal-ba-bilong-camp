@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AlbumsRouteImport } from './routes/albums'
+import { Route as AssociationRouteImport } from './routes/association'
+import { Route as CampRouteImport } from './routes/camp'
 import { Route as EnseignantRouteImport } from './routes/enseignant'
 import { Route as PhotosRouteImport } from './routes/photos'
 import { Route as EnseignementsIndexRouteImport } from './routes/enseignements.index'
@@ -30,6 +32,16 @@ const AdminRoute = AdminRouteImport.update({
 const AlbumsRoute = AlbumsRouteImport.update({
   id: '/albums',
   path: '/albums',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AssociationRoute = AssociationRouteImport.update({
+  id: '/association',
+  path: '/association',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampRoute = CampRouteImport.update({
+  id: '/camp',
+  path: '/camp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnseignantRoute = EnseignantRouteImport.update({
@@ -57,6 +69,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
+  '/association': typeof AssociationRoute
+  '/camp': typeof CampRoute
   '/enseignant': typeof EnseignantRoute
   '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
@@ -66,6 +80,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
+  '/association': typeof AssociationRoute
+  '/camp': typeof CampRoute
   '/enseignant': typeof EnseignantRoute
   '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
@@ -76,6 +92,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
+  '/association': typeof AssociationRoute
+  '/camp': typeof CampRoute
   '/enseignant': typeof EnseignantRoute
   '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
@@ -87,6 +105,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/albums'
+    | '/association'
+    | '/camp'
     | '/enseignant'
     | '/photos'
     | '/enseignements/$id'
@@ -96,6 +116,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/albums'
+    | '/association'
+    | '/camp'
     | '/enseignant'
     | '/photos'
     | '/enseignements/$id'
@@ -105,6 +127,8 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/albums'
+    | '/association'
+    | '/camp'
     | '/enseignant'
     | '/photos'
     | '/enseignements/$id'
@@ -115,6 +139,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AlbumsRoute: typeof AlbumsRoute
+  AssociationRoute: typeof AssociationRoute
+  CampRoute: typeof CampRoute
   EnseignantRoute: typeof EnseignantRoute
   PhotosRoute: typeof PhotosRoute
   EnseignementsIdRoute: typeof EnseignementsIdRoute
@@ -142,6 +168,20 @@ declare module '@tanstack/react-router' {
       path: '/albums'
       fullPath: '/albums'
       preLoaderRoute: typeof AlbumsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/association': {
+      id: '/association'
+      path: '/association'
+      fullPath: '/association'
+      preLoaderRoute: typeof AssociationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/camp': {
+      id: '/camp'
+      path: '/camp'
+      fullPath: '/camp'
+      preLoaderRoute: typeof CampRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enseignant': {
@@ -179,6 +219,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AlbumsRoute: AlbumsRoute,
+  AssociationRoute: AssociationRoute,
+  CampRoute: CampRoute,
   EnseignantRoute: EnseignantRoute,
   PhotosRoute: PhotosRoute,
   EnseignementsIdRoute: EnseignementsIdRoute,

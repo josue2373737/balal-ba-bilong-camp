@@ -1,0 +1,216 @@
+import type { CSSProperties } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  BookOpen,
+  HeartHandshake,
+  Users,
+  Sparkles,
+  MapPin,
+  CalendarDays,
+  Images,
+  ArrowRight,
+} from "lucide-react";
+
+import { LatestTeachings } from "@/components/LatestTeachings";
+import { SiteFooter } from "@/components/SiteFooter";
+import { Button } from "@/components/ui/button";
+const heroAsset = { url: "/photos/famille.jpg" };
+
+export const Route = createFileRoute("/camp")({
+  head: () => ({
+    meta: [
+      { title: "Camp biblique Balal ba Bilong | Mahol Ma Ndap" },
+      {
+        name: "description",
+        content:
+          "Camp Biblique Balal ba Bilong organisé par Mahol Ma Ndap — Mbalmayo, quartier Obeck, du 24 au 30 août. Communion, prière et édification spirituelle.",
+      },
+      { property: "og:title", content: "Camp Biblique Balal ba Bilong | Mahol Ma Ndap" },
+      {
+        property: "og:description",
+        content:
+          "Une semaine de communion, de prière et d'étude de la Bible à Mbalmayo, du 24 au 30 août.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: CampPage,
+});
+
+const objectifs = [
+  { icon: BookOpen, text: "Approfondir la foi par l'étude de la Bible" },
+  { icon: Users, text: "Créer des liens fraternels durables" },
+  { icon: Sparkles, text: "Former et affermir la jeunesse" },
+  { icon: HeartHandshake, text: "Vivre des temps de prière et d'intercession" },
+];
+
+function CampPage() {
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="relative flex min-h-[92svh] items-end overflow-hidden">
+        <img
+          src={heroAsset.url}
+          alt="Photo de famille des participants du camp biblique Balal ba Bilong"
+          className="dawn-photo absolute inset-0 size-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/55 to-foreground/10" />
+        <div aria-hidden="true" className="dawn-glow pointer-events-none absolute inset-0" />
+
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 pb-14 pt-32 lg:flex-row lg:items-end lg:justify-between lg:pb-20">
+          <div>
+            <h1 className="text-background">
+              <span
+                className="soft-rise block text-2xl font-semibold sm:text-3xl"
+                style={{ "--d": "0.5s" } as CSSProperties}
+              >
+                Camp biblique
+              </span>
+              <span
+                className="soft-rise mt-2 block text-[clamp(3.25rem,14vw,9.5rem)] font-extrabold leading-[0.9]"
+                style={{ "--d": "0.9s" } as CSSProperties}
+              >
+                Balal
+              </span>
+              <span
+                className="soft-rise block text-[clamp(3.25rem,14vw,9.5rem)] font-extrabold leading-[0.9]"
+                style={{ "--d": "1.3s" } as CSSProperties}
+              >
+                ba Bilong
+              </span>
+            </h1>
+            <p
+              className="soft-rise mt-6 text-lg font-semibold text-accent"
+              style={{ "--d": "1.8s" } as CSSProperties}
+            >
+              Organisé par Mahol Ma Ndap
+            </p>
+            <p
+              className="soft-rise mt-3 max-w-md text-lg text-background/90"
+              style={{ "--d": "2.1s" } as CSSProperties}
+            >
+              « Venez à l'écart et reposez-vous un peu. » (Marc 6.31) Une semaine pour respirer,
+              prier et grandir ensemble dans la Parole.
+            </p>
+          </div>
+
+          <div
+            className="soft-rise w-full shrink-0 rounded-md rounded-tl-[2.5rem] bg-accent p-7 text-accent-foreground shadow-soft lg:w-80"
+            style={{ "--d": "2.5s" } as CSSProperties}
+          >
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <CalendarDays className="size-4" /> Prochaine édition
+            </p>
+            <p className="mt-2 font-display text-5xl font-extrabold leading-none tracking-tight">
+              24–30 août
+            </p>
+            <p className="mt-3 flex items-center gap-2 font-medium">
+              <MapPin className="size-4 shrink-0" /> Mbalmayo, quartier Obeck
+            </p>
+            <Link
+              to="/photos"
+              className="mt-6 inline-flex w-full items-center justify-center rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Voir les souvenirs du camp
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <h2 className="max-w-3xl text-4xl leading-[1.05] text-foreground sm:text-6xl">
+          Un lieu de communion, de partage et d'édification
+        </h2>
+
+        <div className="mt-14 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-14">
+          <div className="space-y-10">
+            <article className="border-l-4 border-accent pl-6">
+              <h3 className="text-2xl text-foreground">Ce que c'est</h3>
+              <p className="mt-4 max-w-prose text-lg text-foreground/80">
+                Balal ba Bilong est un rendez-vous annuel où enfants, jeunes et aînés se retrouvent
+                hors du quotidien. Pendant une semaine, on vit ensemble : louange au lever du jour,
+                enseignements, ateliers, jeux et veillées. Un esprit simple de communion, de partage
+                et d'édification spirituelle.
+              </p>
+            </article>
+
+            <article className="rounded-md rounded-tr-[3rem] bg-primary p-8 text-primary-foreground sm:p-10">
+              <h3 className="text-2xl">Son rôle</h3>
+              <p className="mt-4 max-w-prose text-primary-foreground/90">
+                Le camp est un souffle pour la communauté : il accompagne spirituellement les
+                participants, révèle des dons, forme de nouveaux serviteurs et resserre les liens
+                entre familles et générations.
+              </p>
+              <p className="mt-4 max-w-prose text-primary-foreground/90">
+                Chacun repart affermi, avec des amitiés nouvelles et une foi vivante à partager
+                autour de lui.
+              </p>
+            </article>
+          </div>
+
+          <article className="self-start rounded-md rounded-bl-[3rem] border border-border bg-card p-8 shadow-soft">
+            <h3 className="text-2xl text-foreground">Ses objectifs</h3>
+            <ul className="mt-6 divide-y divide-border">
+              {objectifs.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="font-medium text-foreground">{text}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <LatestTeachings />
+
+      <section className="mx-auto max-w-6xl px-6 py-24">
+        <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          Éditions passées
+        </p>
+        <h2 className="mt-2 max-w-2xl text-4xl leading-[1.05] text-foreground sm:text-5xl">
+          Chaque édition laisse des souvenirs
+        </h2>
+        <div className="mt-10 grid gap-6 md:grid-cols-[1.4fr_1fr]">
+          <Link
+            to="/photos"
+            className="lift group relative block min-h-72 overflow-hidden rounded-md rounded-tl-[3rem] shadow-soft"
+          >
+            <img
+              src="/photos/p1.jpg"
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none"
+            />
+            <span className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/30 to-transparent" />
+            <span className="absolute inset-x-0 bottom-0 p-7 text-background">
+              <span className="block font-display text-3xl font-bold">L'édition précédente</span>
+              <span className="mt-2 flex items-center gap-2 font-medium text-background/90">
+                <Images className="size-4" /> Photos, anecdotes et messages vocaux{" "}
+                <ArrowRight className="size-4" />
+              </span>
+            </span>
+          </Link>
+          <div className="flex flex-col justify-between gap-6 rounded-md rounded-br-[3rem] border border-border bg-card p-8 shadow-soft">
+            <div>
+              <h3 className="text-2xl text-foreground">Retrouvez-vous en photo</h3>
+              <p className="mt-3 text-foreground/80">
+                Scannez votre visage pour créer votre album : toutes les photos où vous apparaissez
+                y sont rangées automatiquement.
+              </p>
+            </div>
+            <Button asChild variant="outline" size="lg" className="w-fit">
+              <Link to="/albums">
+                Voir les albums <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter />
+    </div>
+  );
+}

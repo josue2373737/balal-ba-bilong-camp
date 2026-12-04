@@ -1,7 +1,7 @@
 {
-  "name": "Camp Biblique Balal ba Bilong",
-  "short_name": "Balal ba Bilong",
-  "description": "Le camp biblique de Mahol Ma Ndap et ses souvenirs partagés.",
+  "name": "Mahol Ma Ndap",
+  "short_name": "Mahol",
+  "description": "L'association Mahol Ma Ndap : réceptions, camp biblique, enseignements et souvenirs.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -10,6 +10,7 @@ import { analyzeAllPhotos, isAdmin, loadPeople } from "@/lib/faces";
 import { loadMemories } from "@/lib/memories";
 import { addTeacher, listTeachers, removeTeacher } from "@/lib/teachings";
 import { staticPhotos } from "@/lib/static-photos";
+import { ReceptionsAdmin } from "@/components/ReceptionsAdmin";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Administration | Balal ba Bilong" }, { name: "robots", content: "noindex" }] }),
@@ -113,6 +114,7 @@ function Admin() {
 
       {admin.data === true && !recovery && (
         <div className="mt-8 space-y-6">
+          <ReceptionsAdmin />
           <section className="space-y-3 rounded-md border border-border bg-card p-6">
             <h2 className="text-2xl">Albums par visage</h2>
             <p className="text-sm text-foreground/80">{people.data ? `${people.data.length} album${people.data.length > 1 ? "s" : ""}.` : "Chargement…"} Pour nommer ou supprimer un album, ouvrez-le dans l’onglet « Personnes » du site : les commandes d’administration y apparaissent.</p>
