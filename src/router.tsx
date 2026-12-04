@@ -9,6 +9,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Transition douce entre les pages (navigateurs compatibles ; ailleurs, changement instantané)
+    defaultViewTransition: true,
     defaultPreloadStaleTime: 0,
   });
 
