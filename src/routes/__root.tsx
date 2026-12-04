@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { EntryGate } from "@/components/EntryGate";
 import { MenuDrawer, MobileBar, Sidebar } from "@/components/SiteNav";
 import appCss from "../styles.css?url";
 
@@ -147,24 +148,28 @@ function RootComponent() {
     </div>
   );
 
+  // L'administration garde sa propre connexion par e-mail ; tout le reste passe par la porte d'entrée.
+  const open = pathname.startsWith("/admin");
+  const layout = isHome ? (
+    <>
+      <div className="fixed right-4 top-4 z-40">
+        <MenuDrawer floating />
+      </div>
+      {page}
+    </>
+  ) : (
+    <div className="lg:flex">
+      <Sidebar />
+      <div className="min-w-0 flex-1">
+        <MobileBar />
+        {page}
+      </div>
+    </div>
+  );
+
   return (
     <QueryClientProvider client={queryClient}>
-      {isHome ? (
-        <>
-          <div className="fixed right-4 top-4 z-40">
-            <MenuDrawer floating />
-          </div>
-          {page}
-        </>
-      ) : (
-        <div className="lg:flex">
-          <Sidebar />
-          <div className="min-w-0 flex-1">
-            <MobileBar />
-            {page}
-          </div>
-        </div>
-      )}
+      {open ? layout : <EntryGate>{layout}</EntryGate>}
     </QueryClientProvider>
   );
 }

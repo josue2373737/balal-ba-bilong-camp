@@ -174,43 +174,8 @@ export function formatFCFA(n: number) {
   return `${new Intl.NumberFormat("fr-FR").format(n).replace(/[\u202f\u00a0]/g, " ")} FCFA`;
 }
 
-const CODE_KEY = "mahol-finance-code";
-export function rememberedCode(): string {
-  try {
-    return sessionStorage.getItem(CODE_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-export function forgetCode() {
-  try {
-    sessionStorage.removeItem(CODE_KEY);
-  } catch {
-    /* ignoré */
-  }
-}
-
-/** Les membres ouvrent les finances avec le code partagé (l'admin connecté n'en a pas besoin). */
-export async function openFinances(code: string): Promise<FinanceEntry[]> {
-  const { data, error } = await db.rpc("finance_with_code", { p_code: code });
-  if (error) throw new Error("Les finances n'ont pas pu être chargées. Réessayez.");
-  const res = data as { ok: boolean; error?: string; entries?: FinanceEntry[] };
-  if (!res.ok) {
-    if (res.error === "too_many")
-      throw new Error("Trop d'essais. Patientez une dizaine de minutes.");
-    if (res.error === "no_code")
-      throw new Error("Le code des membres n'a pas encore été défini par l'administrateur.");
-    throw new Error("Code incorrect.");
-  }
-  try {
-    sessionStorage.setItem(CODE_KEY, code);
-  } catch {
-    /* ignoré */
-  }
-  return res.entries ?? [];
-}
-
-export async function adminFinanceEntries(): Promise<FinanceEntry[]> {
+/** Lisible par les membres connectés ; modifiable par la trésorerie (règles Supabase). */
+export async function listFinanceEntries(): Promise<FinanceEntry[]> {
   const { data, error } = await db
     .from("association_finance_entries")
     .select("id, kind, label, person, amount, entry_date, settled, notes")
@@ -231,12 +196,4 @@ export async function setDebtSettled(id: string, settled: boolean) {
 export async function deleteFinanceEntry(id: string) {
   const { error } = await db.from("association_finance_entries").delete().eq("id", id);
   if (error) throw new Error("Suppression impossible.");
-}
-export async function setFinanceCode(code: string) {
-  const { error } = await db.rpc("set_finance_code", { p_code: code });
-  if (error) throw new Error(error.message || "Le code n'a pas pu être enregistré.");
-}
-export async function financeCodeIsSet(): Promise<boolean> {
-  const { data } = await db.rpc("finance_code_is_set");
-  return data === true;
 }

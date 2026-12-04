@@ -1,6 +1,7 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, CalendarHeart, FolderKanban, Wallet } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, CalendarHeart, FolderKanban, Lock, Mic, Wallet } from "lucide-react";
 
 import { FloatingPrints, type FloatingPrint } from "@/components/immersive/FloatingPrints";
 import { MeditationSpace } from "@/components/association/MeditationSpace";
@@ -9,6 +10,10 @@ import { FinancesPanel } from "@/components/association/FinancesPanel";
 import { ProjectsPanel } from "@/components/association/ProjectsPanel";
 import { RencontresPanel } from "@/components/association/RencontresPanel";
 import { SiteFooter } from "@/components/SiteFooter";
+import { MemberLoginForm } from "@/components/EntryGate";
+import { ReceptionsAdmin } from "@/components/ReceptionsAdmin";
+import { FinanceAdmin } from "@/components/association/AssociationAdmin";
+import { useAccess } from "@/lib/access";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useParallax } from "@/hooks/use-parallax";
 
@@ -103,6 +108,49 @@ const sections: { id: Section; label: string; icon: typeof CalendarHeart; hint: 
 ];
 
 function AssociationPage() {
+  const { ready, isMember } = useAccess();
+  if (!ready) return <div className="min-h-screen bg-background" />;
+  return isMember ? <AssociationContent /> : <MembersOnly />;
+}
+
+/** La famille connectée avec le code familial voit cet écran à la place de l'Association. */
+function MembersOnly() {
+  return (
+    <div className="night-stage grain flex min-h-[calc(100svh-3.5rem)] items-center justify-center px-5 py-16 lg:min-h-screen">
+      <div className="w-full max-w-md rounded-[1.75rem] bg-card p-7 text-center text-foreground shadow-[0_40px_90px_-40px_var(--color-primary)] sm:p-9">
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
+          <Lock className="size-6" />
+        </span>
+        <h1 className="mt-4 text-3xl">Réservé aux membres</h1>
+        <p className="mt-2 text-foreground/75">
+          Les rencontres, les finances et les projets de Mahol Ma Ndap sont réservés aux membres de
+          l'association.
+        </p>
+        <div className="mt-6">
+          <MemberLoginForm hint="Vous êtes membre ? Connectez-vous avec l'identifiant et le PIN reçus de l'administrateur." />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Outils réservés au bureau, sous chaque rubrique. */
+function BureauTools({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group mt-14 rounded-[1.5rem] border border-dashed border-primary/30 bg-secondary/40 p-5 sm:p-6">
+      <summary className="cursor-pointer list-none font-display text-lg font-bold text-primary">
+        {title}{" "}
+        <span className="font-sans text-sm font-normal text-muted-foreground group-open:hidden">
+          · ouvrir
+        </span>
+      </summary>
+      <div className="mt-5">{children}</div>
+    </details>
+  );
+}
+
+function AssociationContent() {
+  const { can } = useAccess();
   const hero = useRef<HTMLElement>(null);
   useParallax(hero);
   const [section, setSection] = useState<Section>("rencontres");
@@ -225,6 +273,16 @@ function AssociationPage() {
 
       {/* Espace de partage et de méditation */}
       <MeditationSpace />
+      {can("encadreur") && (
+        <p className="mx-auto mt-4 max-w-6xl px-5 sm:px-8">
+          <Link
+            to="/enseignant"
+            className="inline-flex items-center gap-2 text-sm font-medium text-primary underline underline-offset-4"
+          >
+            <Mic className="size-4" /> Publier le verset du jour
+          </Link>
+        </p>
+      )}
 
       {/* Sous-parties */}
       <main id="sous-parties" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-24 pt-20 sm:px-8">
@@ -239,10 +297,20 @@ function AssociationPage() {
 
           <TabsContent value="rencontres" className="mt-10">
             <RencontresPanel />
+            {can("secretaire") && (
+              <BureauTools title="Secrétariat : gérer les rencontres, bilans et souvenirs">
+                <ReceptionsAdmin />
+              </BureauTools>
+            )}
           </TabsContent>
           <TabsContent value="finances" className="mt-10">
             <h2 className="sr-only">Finances</h2>
             <FinancesPanel />
+            {can("tresorier") && (
+              <BureauTools title="Trésorerie : saisir les comptes, intérêts et dettes">
+                <FinanceAdmin />
+              </BureauTools>
+            )}
           </TabsContent>
           <TabsContent value="projets" className="mt-10">
             <h2 className="sr-only">Projets</h2>

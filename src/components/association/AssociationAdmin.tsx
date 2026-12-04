@@ -1,23 +1,21 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, KeyRound, LoaderCircle, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
+import { Check, LoaderCircle, Pencil, Plus, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   addFinanceEntry,
-  adminFinanceEntries,
+  listFinanceEntries,
   deleteFinanceEntry,
   deleteProject,
   FINANCE_KIND,
-  financeCodeIsSet,
   formatFCFA,
   listProjects,
   PROJECT_STATUS,
   saveProject,
   setDebtSettled,
-  setFinanceCode,
   summarizeFinance,
   type FinanceKind,
   type Project,
@@ -226,16 +224,14 @@ const emptyEntry = () => ({
 
 export function FinanceAdmin() {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["finance-admin"], queryFn: adminFinanceEntries });
-  const codeSet = useQuery({ queryKey: ["finance-code-set"], queryFn: financeCodeIsSet });
+  const q = useQuery({ queryKey: ["finances"], queryFn: listFinanceEntries });
   const [form, setForm] = useState(emptyEntry);
-  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const set = (k: keyof ReturnType<typeof emptyEntry>) => (e: { target: { value: string } }) =>
     setForm({ ...form, [k]: e.target.value });
-  const refresh = () => qc.invalidateQueries({ queryKey: ["finance-admin"] });
+  const refresh = () => qc.invalidateQueries({ queryKey: ["finances"] });
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -251,22 +247,6 @@ export function FinanceAdmin() {
       await refresh();
     } catch (err) {
       setError(errMsg(err));
-    }
-    setBusy(false);
-  }
-
-  async function saveCode(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    setInfo("");
-    try {
-      await setFinanceCode(code);
-      setCode("");
-      setInfo("Code des membres enregistré. Partagez-le uniquement avec les membres.");
-      await qc.invalidateQueries({ queryKey: ["finance-code-set"] });
-    } catch (err) {
-      setError((err as Error).message);
     }
     setBusy(false);
   }
@@ -287,38 +267,11 @@ export function FinanceAdmin() {
     <section className="space-y-5 rounded-md border border-border bg-card p-6">
       <h2 className="text-2xl">Finances de l'association</h2>
       <p className="text-sm text-foreground/80">
-        Visibles dans l'onglet « Finances » uniquement avec le code des membres. Solde :{" "}
+        Visibles par les membres connectés, dans l'onglet « Finances ». Solde :{" "}
         <strong>{formatFCFA(s.solde)}</strong> · Intérêts :{" "}
         <strong>{formatFCFA(s.totalInterets)}</strong> · Dettes en cours :{" "}
         <strong>{formatFCFA(s.dettesEnCours)}</strong>
       </p>
-
-      <form onSubmit={saveCode} className="space-y-2 rounded-md bg-secondary/50 p-4">
-        <Label htmlFor="f-code">
-          {codeSet.data ? "Changer le code des membres" : "Définir le code des membres"}
-        </Label>
-        <p className="text-xs text-muted-foreground">
-          {codeSet.data
-            ? "Un code est déjà défini. En choisir un nouveau remplace l'ancien."
-            : "Aucun code pour l'instant : les membres ne peuvent pas encore ouvrir les finances."}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Input
-            id="f-code"
-            type="text"
-            autoComplete="off"
-            minLength={6}
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="6 caractères minimum"
-            className="max-w-xs"
-          />
-          <Button type="submit" variant="outline" disabled={busy}>
-            <KeyRound /> Enregistrer le code
-          </Button>
-        </div>
-      </form>
 
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">

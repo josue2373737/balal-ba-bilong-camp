@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { User } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FaceCrop } from "@/components/FaceCrop";
 import { loadPeople } from "@/lib/faces";
+import { groupByFamily, listFamilies, listMembers } from "@/lib/access";
 import { loadMemories } from "@/lib/memories";
 import { staticPhotos } from "@/lib/static-photos";
 
 /**
- * Le mot « membres » dans un texte : au clic, la liste des membres de l'application
- * (les albums par visage auxquels l'administrateur a donné un nom).
+ * Le mot « membres » dans un texte : au clic, la liste des membres de l'association,
+ * famille par famille (photo tirée de l'album par visage relié par l'administrateur).
  */
 export function MembersWord({ children = "membres" }: { children?: string }) {
   const [open, setOpen] = useState(false);
@@ -35,6 +35,8 @@ function MembersDialog({
   open: boolean;
   onOpenChange: (o: boolean) => void;
 }) {
+  const members = useQuery({ queryKey: ["members"], queryFn: listMembers, enabled: open });
+  const families = useQuery({ queryKey: ["families"], queryFn: listFamilies, enabled: open });
   const people = useQuery({ queryKey: ["people"], queryFn: loadPeople, enabled: open });
   const memories = useQuery({
     queryKey: ["camp-memories"],
@@ -43,9 +45,8 @@ function MembersDialog({
     staleTime: 60 * 60 * 1000,
   });
   const photos = [...staticPhotos, ...(memories.data ?? [])];
-  const members = (people.data ?? [])
-    .filter((p) => p.name?.trim())
-    .sort((a, b) => a.name!.localeCompare(b.name!, "fr"));
+  const groups = groupByFamily(members.data ?? [], families.data ?? []);
+  const count = members.data?.length ?? 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -54,61 +55,88 @@ function MembersDialog({
           Les membres
         </DialogTitle>
         <DialogDescription>
-          {members.length
-            ? `${members.length} membre${members.length > 1 ? "s" : ""} de la famille Mahol Ma Ndap. Touchez un visage pour voir ses photos.`
-            : "La famille Mahol Ma Ndap."}
+          {count
+            ? `${count} membres de l'association Mahol Ma Ndap, famille par famille.`
+            : "L'association Mahol Ma Ndap."}
         </DialogDescription>
 
-        {people.isPending && (
+        {members.isPending && (
           <ul className="grid grid-cols-3 gap-4 sm:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
               <li key={i} className="aspect-square animate-pulse rounded-full bg-secondary" />
             ))}
           </ul>
         )}
-        {people.isError && (
+        {members.isError && (
           <p role="alert" className="text-destructive">
             La liste n'a pas pu être chargée. Réessayez dans un instant.
           </p>
         )}
-        {people.data && !members.length && (
-          <p className="rounded-2xl border border-dashed border-foreground/20 p-6 text-muted-foreground">
-            Les membres apparaîtront ici dès que leurs albums photo auront reçu un nom.
-          </p>
-        )}
 
-        {members.length > 0 && (
-          <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4">
-            {members.map((p) => {
-              const cover = photos.find((x) => x.key === p.coverKey);
-              return (
-                <li key={p.id}>
-                  <Link
-                    to="/albums"
-                    onClick={() => onOpenChange(false)}
-                    className="press group block text-center"
-                  >
-                    {cover && p.coverBox ? (
+        <div className="space-y-7">
+          {groups.map(({ family, members: ms }) => (
+            <section key={family?.id ?? "bureau"}>
+              <h3 className="border-b border-foreground/10 pb-1.5 font-display text-lg font-bold text-primary">
+                {family?.name ?? "Bureau d'honneur"}
+              </h3>
+              <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+                {ms.map((m) => {
+                  const person = people.data?.find((p) => p.id === m.face_person_id);
+                  const cover = person && photos.find((x) => x.key === person.coverKey);
+                  const face =
+                    cover && person?.coverBox ? (
                       <FaceCrop
                         src={cover.src}
-                        box={p.coverBox}
-                        className="mx-auto w-full max-w-28 rounded-full ring-2 ring-transparent ring-offset-2 transition group-hover:ring-accent"
+                        box={person.coverBox}
+                        className="mx-auto w-full max-w-24 rounded-full ring-2 ring-transparent ring-offset-2 transition group-hover:ring-accent"
                       />
                     ) : (
-                      <span className="mx-auto flex aspect-square w-full max-w-28 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-                        <User className="size-1/3" />
+                      <span className="mx-auto flex aspect-square w-full max-w-24 items-center justify-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">
+                        {initials(m.full_name)}
                       </span>
-                    )}
-                    <span className="mt-2 block truncate font-display font-semibold text-foreground">
-                      {p.name}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                    );
+                  const label = (
+                    <>
+                      {face}
+                      <span className="mt-2 block text-sm font-semibold leading-tight text-foreground">
+                        {m.full_name}
+                      </span>
+                      {m.title && (
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          {m.title}
+                        </span>
+                      )}
+                    </>
+                  );
+                  return (
+                    <li key={m.id} className="text-center">
+                      {person ? (
+                        <Link
+                          to="/albums"
+                          onClick={() => onOpenChange(false)}
+                          className="press group block"
+                        >
+                          {label}
+                        </Link>
+                      ) : (
+                        label
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       </DialogContent>
     </Dialog>
   );
+}
+
+function initials(name: string) {
+  const parts = name
+    .replace(/^(mme|m\.)\s+/i, "")
+    .split(/\s+/)
+    .filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase();
 }

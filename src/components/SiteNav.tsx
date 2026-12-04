@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { BookOpen, CalendarHeart, Home, Images, Menu, Tent, UsersRound } from "lucide-react";
 import { useState } from "react";
 
+import { AccountBadge } from "@/components/EntryGate";
+
 import {
   Sheet,
   SheetContent,
@@ -97,7 +99,10 @@ export function MenuDrawer({ floating = false }: { floating?: boolean }) {
           <Brand />
         </SheetTitle>
         <SheetDescription className="sr-only">Navigation du site</SheetDescription>
-        <NavList onNavigate={() => setOpen(false)} />
+        <div className="flex h-[calc(100%-4rem)] flex-col gap-6">
+          <NavList onNavigate={() => setOpen(false)} />
+          <AccountBadge onAction={() => setOpen(false)} />
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -108,6 +113,7 @@ export function Sidebar() {
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-8 border-r border-foreground/10 bg-background/80 p-5 backdrop-blur-xl lg:flex">
       <Brand />
       <NavList />
+      <AccountBadge />
     </aside>
   );
 }

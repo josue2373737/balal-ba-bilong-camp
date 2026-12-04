@@ -1,92 +1,34 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { KeyRound, LoaderCircle, Lock, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useQuery } from "@tanstack/react-query";
 import {
-  forgetCode,
   formatFCFA,
-  openFinances,
-  rememberedCode,
+  listFinanceEntries,
   summarizeFinance,
   type FinanceEntry,
 } from "@/lib/association";
 import { formatReceptionDate } from "@/lib/receptions";
 import { cn } from "@/lib/utils";
 
-/** État des comptes, intérêts et dettes : visibles avec le code des membres. */
+/** État des comptes, intérêts et dettes : visibles par les membres connectés. */
 export function FinancesPanel() {
-  const [entries, setEntries] = useState<FinanceEntry[] | null>(null);
-  const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const q = useQuery({ queryKey: ["finances"], queryFn: listFinanceEntries });
 
-  // Code déjà saisi pendant cette visite : on rouvre directement.
-  useEffect(() => {
-    const saved = rememberedCode();
-    if (saved) void unlock(saved, true);
-  }, []);
-
-  async function unlock(c: string, silent = false) {
-    setBusy(true);
-    if (!silent) setError("");
-    try {
-      setEntries(await openFinances(c));
-      setCode("");
-    } catch (err) {
-      if (silent) forgetCode();
-      else setError((err as Error).message);
-    }
-    setBusy(false);
-  }
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    void unlock(code);
-  }
-
-  if (!entries) {
+  if (q.isPending) {
     return (
-      <div className="mx-auto max-w-md rounded-[1.75rem] bg-card p-7 text-center shadow-[0_30px_60px_-36px_var(--color-primary)] sm:p-9">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground">
-          <Lock className="size-6" />
-        </span>
-        <h3 className="mt-4 text-2xl text-foreground">Réservé aux membres</h3>
-        <p className="mt-2 text-foreground/75">
-          L'état des comptes, les intérêts et les dettes sont visibles avec le code des membres.
-        </p>
-        <form onSubmit={submit} className="mt-6 space-y-3 text-left">
-          <Label htmlFor="finance-code">Code des membres</Label>
-          <Input
-            id="finance-code"
-            type="password"
-            autoComplete="off"
-            required
-            minLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-          <Button type="submit" disabled={busy} className="w-full">
-            {busy ? (
-              <LoaderCircle className="animate-spin motion-reduce:animate-none" />
-            ) : (
-              <KeyRound />
-            )}
-            Ouvrir les finances
-          </Button>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          <p className="text-xs text-muted-foreground">
-            Vous n'avez pas le code ? Demandez-le au bureau de l'association.
-          </p>
-        </form>
+      <div className="grid gap-4 sm:grid-cols-3" aria-busy="true">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-32 animate-pulse rounded-[1.5rem] bg-secondary" />
+        ))}
       </div>
     );
   }
-
+  if (q.isError) {
+    return (
+      <p role="alert" className="text-destructive">
+        Les finances n'ont pas pu être chargées. Réessayez dans un instant.
+      </p>
+    );
+  }
+  const entries = q.data;
   const s = summarizeFinance(entries);
   const tiles = [
     {
@@ -137,17 +79,6 @@ export function FinancesPanel() {
           <EntryList title="Dettes" empty="Aucune dette : bravo !" items={s.dettes} debts />
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => {
-          forgetCode();
-          setEntries(null);
-        }}
-        className="inline-flex items-center gap-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-      >
-        <LogOut className="size-4" /> Refermer les finances
-      </button>
     </div>
   );
 }
