@@ -21,7 +21,13 @@ export type FloatingPrint = {
  * Trois couches de transformation pour ne jamais se gêner :
  * parallaxe (souris + défilement) → arrivée (une fois) → dérive (en boucle).
  */
-export function FloatingPrints({ prints, className }: { prints: FloatingPrint[]; className?: string }) {
+export function FloatingPrints({
+  prints,
+  className,
+}: {
+  prints: FloatingPrint[];
+  className?: string;
+}) {
   return (
     <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0", className)}>
       {prints.map((p, i) => {
@@ -68,7 +74,13 @@ export function FloatingPrints({ prints, className }: { prints: FloatingPrint[];
                       scale: `${0.85 + p.depth * 0.2}`,
                     }}
                   >
-                    <img src={p.src} alt="" style={{ aspectRatio: p.ratio }} decoding="async" fetchPriority={p.depth > 0.6 ? "high" : "low"} />
+                    <img
+                      src={p.src}
+                      alt=""
+                      style={{ aspectRatio: p.ratio }}
+                      decoding="async"
+                      fetchPriority={p.depth > 0.6 ? "high" : "low"}
+                    />
                   </figure>
                 </div>
               </div>

@@ -11,14 +11,22 @@ export function useParallax(ref: RefObject<HTMLElement | null>) {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
     const pointer = canAnimatePointer();
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, visible = true;
+    let tx = 0,
+      ty = 0,
+      x = 0,
+      y = 0,
+      raf = 0,
+      visible = true;
 
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       tx = ((e.clientX - r.left) / r.width) * 2 - 1;
       ty = ((e.clientY - r.top) / r.height) * 2 - 1;
     };
-    const onLeave = () => { tx = 0; ty = 0; };
+    const onLeave = () => {
+      tx = 0;
+      ty = 0;
+    };
 
     const tick = () => {
       raf = 0;

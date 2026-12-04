@@ -30,12 +30,12 @@ export function MemoryStrip() {
               style={{ left: p.left, top: p.top, width: p.w, transform: `translateZ(${i * 18}px)` }}
             >
               <span className="reveal-print block" style={{ "--r": `${p.r}deg` } as CSSProperties}>
-              <span
-                className="print relative block transition-transform duration-700 ease-out group-hover:[rotate:var(--hr)] motion-reduce:transition-none"
-                style={{ rotate: `${p.r}deg`, "--hr": `${p.r * 1.6}deg` } as CSSProperties}
-              >
-                <img src={p.src} alt="" loading="lazy" style={{ aspectRatio: p.ratio }} />
-              </span>
+                <span
+                  className="print relative block transition-transform duration-700 ease-out group-hover:[rotate:var(--hr)] motion-reduce:transition-none"
+                  style={{ rotate: `${p.r}deg`, "--hr": `${p.r * 1.6}deg` } as CSSProperties}
+                >
+                  <img src={p.src} alt="" loading="lazy" style={{ aspectRatio: p.ratio }} />
+                </span>
               </span>
             </span>
           ))}
@@ -46,8 +46,8 @@ export function MemoryStrip() {
             Retrouvez-vous en photo
           </h2>
           <p className="mt-5 max-w-md text-lg text-foreground/75">
-            Chaque édition laisse ses souvenirs. Scannez votre visage une fois : toutes les photos où
-            vous apparaissez se rangent dans votre album.
+            Chaque édition laisse ses souvenirs. Scannez votre visage une fois : toutes les photos
+            où vous apparaissez se rangent dans votre album.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

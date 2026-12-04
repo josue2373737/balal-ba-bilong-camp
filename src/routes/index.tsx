@@ -39,10 +39,46 @@ const W = 960 / 432;
 const heroPrints: FloatingPrint[] = [
   { src: "/photos/p7.jpg", ratio: W, x: 22, y: 12, w: 13, depth: 0.15, rot: -7 },
   { src: "/photos/p6.jpg", ratio: W, x: 40, y: 4, w: 11, depth: 0.3, rot: 5 },
-  { src: "/photos/famille.jpg", ratio: 4 / 3, x: 49, y: 15, w: 33, m: { x: 9, y: 13, w: 80 }, depth: 0.55, rot: -2.5 },
-  { src: "/photos/p4.jpg", ratio: W, x: 77, y: 9, w: 19, m: { x: 58, y: 3, w: 38 }, depth: 0.75, rot: 4 },
-  { src: "/photos/p8.jpg", ratio: W, x: 80, y: 43, w: 18, m: { x: 2, y: 58, w: 44 }, depth: 0.9, rot: -5 },
-  { src: "/photos/p1.jpg", ratio: W, x: 56, y: 62, w: 18, m: { x: 54, y: 64, w: 42 }, depth: 1, rot: 6 },
+  {
+    src: "/photos/famille.jpg",
+    ratio: 4 / 3,
+    x: 49,
+    y: 15,
+    w: 33,
+    m: { x: 9, y: 13, w: 80 },
+    depth: 0.55,
+    rot: -2.5,
+  },
+  {
+    src: "/photos/p4.jpg",
+    ratio: W,
+    x: 77,
+    y: 9,
+    w: 19,
+    m: { x: 58, y: 3, w: 38 },
+    depth: 0.75,
+    rot: 4,
+  },
+  {
+    src: "/photos/p8.jpg",
+    ratio: W,
+    x: 80,
+    y: 43,
+    w: 18,
+    m: { x: 2, y: 58, w: 44 },
+    depth: 0.9,
+    rot: -5,
+  },
+  {
+    src: "/photos/p1.jpg",
+    ratio: W,
+    x: 56,
+    y: 62,
+    w: 18,
+    m: { x: 54, y: 64, w: 42 },
+    depth: 1,
+    rot: 6,
+  },
 ];
 
 function Home() {
@@ -79,7 +115,10 @@ function Home() {
                 "translate3d(calc(var(--px, 0) * 8px), calc(var(--py, 0) * 6px + var(--sp, 0) * 90px), 0)",
             }}
           >
-            <p className="soft-rise text-lg font-medium text-accent sm:text-xl" style={{ "--d": "0.9s" } as CSSProperties}>
+            <p
+              className="soft-rise text-lg font-medium text-accent sm:text-xl"
+              style={{ "--d": "0.9s" } as CSSProperties}
+            >
               Une famille, toute l'année
             </p>
             <h1
@@ -104,7 +143,10 @@ function Home() {
             className="soft-rise glass-night w-full rounded-[1.75rem] p-2 lg:w-[22rem]"
             style={{ "--d": "1.9s" } as CSSProperties}
           >
-            <Link to="/association" className="press group block rounded-[1.35rem] p-4 hover:bg-white/5">
+            <Link
+              to="/association"
+              className="press group block rounded-[1.35rem] p-4 hover:bg-white/5"
+            >
               <span className="flex items-center gap-2 text-sm text-night-foreground/70">
                 <CalendarHeart className="size-4 text-accent" /> Prochaine réception
               </span>
@@ -126,7 +168,10 @@ function Home() {
               )}
             </Link>
             <div className="mx-4 border-t border-dashed border-white/15" />
-            <Link to="/camp" className="press group flex items-end justify-between gap-4 rounded-[1.35rem] p-4 hover:bg-white/5">
+            <Link
+              to="/camp"
+              className="press group flex items-end justify-between gap-4 rounded-[1.35rem] p-4 hover:bg-white/5"
+            >
               <span>
                 <span className="flex items-center gap-2 text-sm text-night-foreground/70">
                   <Tent className="size-4 text-accent" /> Camp Balal ba Bilong

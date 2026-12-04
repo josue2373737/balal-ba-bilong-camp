@@ -43,9 +43,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       {sections.map((section, i) => (
         <div key={section.title ?? i} className="flex flex-col gap-1">
           {section.title && (
-            <p className="px-3 pb-1 text-sm font-medium text-muted-foreground">
-              {section.title}
-            </p>
+            <p className="px-3 pb-1 text-sm font-medium text-muted-foreground">{section.title}</p>
           )}
           {section.items.map(({ to, label, icon: Icon }) => (
             <Link
@@ -73,7 +71,9 @@ function Brand() {
   return (
     <Link to="/" className="flex items-center gap-3">
       <img src="/photos/logo.jpg" alt="" className="h-9 w-auto rounded-md" />
-      <span className="font-display font-bold leading-tight tracking-tight text-foreground">Mahol Ma Ndap</span>
+      <span className="font-display font-bold leading-tight tracking-tight text-foreground">
+        Mahol Ma Ndap
+      </span>
     </Link>
   );
 }

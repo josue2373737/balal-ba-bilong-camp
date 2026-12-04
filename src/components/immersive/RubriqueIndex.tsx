@@ -47,7 +47,12 @@ export function RubriqueIndex() {
     const pv = preview.current;
     if (!el || !pv || !canAnimatePointer()) return;
     setFollow(true);
-    let tx = 0, ty = 0, x = 0, y = 0, vx = 0, raf = 0;
+    let tx = 0,
+      ty = 0,
+      x = 0,
+      y = 0,
+      vx = 0,
+      raf = 0;
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       tx = e.clientX - r.left;
@@ -78,7 +83,10 @@ export function RubriqueIndex() {
       className="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-32"
       onPointerLeave={() => setActive(null)}
     >
-      <h2 id="rubriques-titre" className="max-w-xl text-4xl leading-[1.02] text-foreground sm:text-5xl">
+      <h2
+        id="rubriques-titre"
+        className="max-w-xl text-4xl leading-[1.02] text-foreground sm:text-5xl"
+      >
         Tout Mahol, au même endroit
       </h2>
 
@@ -119,7 +127,10 @@ export function RubriqueIndex() {
       <div
         ref={preview}
         aria-hidden="true"
-        className={cn("pointer-events-none absolute left-0 top-0 z-10 hidden w-72", follow && "md:block")}
+        className={cn(
+          "pointer-events-none absolute left-0 top-0 z-10 hidden w-72",
+          follow && "md:block",
+        )}
       >
         <div
           className={cn(
