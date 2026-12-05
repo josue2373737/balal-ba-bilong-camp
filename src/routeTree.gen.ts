@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AlbumsRouteImport } from './routes/albums'
+import { Route as ArtPassionRouteImport } from './routes/art-passion'
 import { Route as AssociationRouteImport } from './routes/association'
 import { Route as CampRouteImport } from './routes/camp'
 import { Route as EnseignantRouteImport } from './routes/enseignant'
@@ -32,6 +33,11 @@ const AdminRoute = AdminRouteImport.update({
 const AlbumsRoute = AlbumsRouteImport.update({
   id: '/albums',
   path: '/albums',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtPassionRoute = ArtPassionRouteImport.update({
+  id: '/art-passion',
+  path: '/art-passion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssociationRoute = AssociationRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
+  '/art-passion': typeof ArtPassionRoute
   '/association': typeof AssociationRoute
   '/camp': typeof CampRoute
   '/enseignant': typeof EnseignantRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
+  '/art-passion': typeof ArtPassionRoute
   '/association': typeof AssociationRoute
   '/camp': typeof CampRoute
   '/enseignant': typeof EnseignantRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/albums': typeof AlbumsRoute
+  '/art-passion': typeof ArtPassionRoute
   '/association': typeof AssociationRoute
   '/camp': typeof CampRoute
   '/enseignant': typeof EnseignantRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/albums'
+    | '/art-passion'
     | '/association'
     | '/camp'
     | '/enseignant'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/albums'
+    | '/art-passion'
     | '/association'
     | '/camp'
     | '/enseignant'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/albums'
+    | '/art-passion'
     | '/association'
     | '/camp'
     | '/enseignant'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AlbumsRoute: typeof AlbumsRoute
+  ArtPassionRoute: typeof ArtPassionRoute
   AssociationRoute: typeof AssociationRoute
   CampRoute: typeof CampRoute
   EnseignantRoute: typeof EnseignantRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/albums'
       fullPath: '/albums'
       preLoaderRoute: typeof AlbumsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/art-passion': {
+      id: '/art-passion'
+      path: '/art-passion'
+      fullPath: '/art-passion'
+      preLoaderRoute: typeof ArtPassionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/association': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AlbumsRoute: AlbumsRoute,
+  ArtPassionRoute: ArtPassionRoute,
   AssociationRoute: AssociationRoute,
   CampRoute: CampRoute,
   EnseignantRoute: EnseignantRoute,

@@ -1,7 +1,12 @@
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AudioLines, BookOpenText, ChevronDown, X } from "lucide-react";
-import { listMeditations, meditationDay, type Meditation } from "@/lib/association";
+import {
+  listMeditations,
+  meditationDay,
+  type Meditation,
+  type MeditationKind,
+} from "@/lib/association";
 import { audioUrl } from "@/lib/teachings";
 import { cn } from "@/lib/utils";
 
@@ -9,18 +14,26 @@ import { cn } from "@/lib/utils";
  * Petit cadran « Partage et méditation » : le verset du jour d'un encadreur.
  * Au clic, il s'agrandit et la voix de l'encadreur apparaît.
  */
-export function MeditationSpace() {
-  const q = useQuery({ queryKey: ["meditations"], queryFn: () => listMeditations(8) });
+export function MeditationSpace({ kind = "association" }: { kind?: MeditationKind }) {
+  const q = useQuery({
+    queryKey: ["meditations", kind],
+    queryFn: () => listMeditations(kind === "camp" ? 10 : 8, kind),
+  });
   const [open, setOpen] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const panelId = useId();
 
   const items = q.data ?? [];
   const current: Meditation | undefined = items.find((m) => m.id === pickedId) ?? items[0];
-  const others = items.filter((m) => m.id !== current?.id);
+  // Page Enseignements : les méditations des 7 derniers jours ; Association : les dernières.
+  const weekAgo = Date.now() - 7 * 86400000;
+  const others = items.filter(
+    (m) => m.id !== current?.id && (kind !== "camp" || new Date(m.created_at).getTime() >= weekAgo),
+  );
+  const titleId = `meditation-titre-${kind}`;
 
   return (
-    <section aria-labelledby="meditation-titre" className="mx-auto max-w-6xl px-5 sm:px-8">
+    <section aria-labelledby={titleId} className="mx-auto max-w-6xl px-5 sm:px-8">
       <div
         className={cn(
           "night-stage grain relative overflow-hidden rounded-[1.75rem] transition-[max-width,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
@@ -46,8 +59,8 @@ export function MeditationSpace() {
             )}
           </span>
           <span className="min-w-0 flex-1">
-            <span id="meditation-titre" className="block text-sm font-medium text-accent">
-              Partage et méditation
+            <span id={titleId} className="block text-sm font-medium text-accent">
+              {kind === "camp" ? "Méditation du jour" : "Partage et méditation"}
             </span>
             <span className="scripture mt-0.5 block truncate text-xl text-night-foreground sm:text-2xl">
               {q.isPending
@@ -133,15 +146,22 @@ export function MeditationSpace() {
 
                     {others.length > 0 && (
                       <div>
-                        <p className="text-sm text-night-foreground/60">Les jours précédents</p>
+                        <p className="text-sm text-night-foreground/60">
+                          {kind === "camp" ? "Cette semaine" : "Les jours précédents"}
+                        </p>
                         <ul className="mt-2 flex flex-wrap gap-2">
-                          {others.slice(0, 6).map((m) => (
+                          {others.slice(0, kind === "camp" ? 7 : 6).map((m) => (
                             <li key={m.id}>
                               <button
                                 type="button"
                                 onClick={() => setPickedId(m.id)}
                                 className="press rounded-full border border-white/15 px-3 py-1.5 text-sm text-night-foreground/85 hover:bg-white/10"
                               >
+                                {kind === "camp" && (
+                                  <span className="mr-1.5 text-night-foreground/55">
+                                    {meditationDay(m.created_at)}
+                                  </span>
+                                )}
                                 {m.verse_ref}
                               </button>
                             </li>

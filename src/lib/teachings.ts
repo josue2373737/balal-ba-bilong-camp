@@ -14,8 +14,12 @@ export type Teaching = {
   id: string; edition_year: number; day_number: number; title: string; verse_ref: string; verse_text: string;
   audio_path: string | null; transcript: string; body: string; author_name: string;
   status: "draft" | "published"; likes_count: number; created_at: string; published_at: string | null;
+  context: TeachingContext;
 };
-const COLS = "id, edition_year, day_number, title, verse_ref, verse_text, audio_path, transcript, body, author_name, status, likes_count, created_at, published_at";
+/** Enseignement donné pendant le camp biblique, ou en dehors (le reste de l'année). */
+export type TeachingContext = "camp" | "hors_camp";
+export const CONTEXT_LABEL: Record<TeachingContext, string> = { camp: "Au camp biblique", hors_camp: "Hors camp biblique" };
+const COLS = "id, edition_year, day_number, title, verse_ref, verse_text, audio_path, transcript, body, author_name, status, likes_count, created_at, published_at, context";
 
 export const teachingSchema = z.object({
   edition_year: z.number().int().min(2000).max(2200),
@@ -26,6 +30,7 @@ export const teachingSchema = z.object({
   author_name: z.string().trim().max(120, "Le nom est trop long."),
   body: z.string().max(30000, "Le texte est trop long."),
   transcript: z.string().max(60000),
+  context: z.enum(["camp", "hors_camp"]),
 });
 export type TeachingInput = z.input<typeof teachingSchema>;
 

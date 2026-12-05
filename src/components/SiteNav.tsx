@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, CalendarHeart, Home, Images, Menu, Tent, UsersRound } from "lucide-react";
+import {
+  BookOpen,
+  CalendarHeart,
+  Clapperboard,
+  Home,
+  Images,
+  Menu,
+  Tent,
+  UsersRound,
+} from "lucide-react";
 import { useState } from "react";
 
 import { AccountBadge } from "@/components/EntryGate";
@@ -13,7 +22,7 @@ import {
 } from "@/components/ui/sheet";
 
 type Item = {
-  to: "/" | "/camp" | "/association" | "/enseignements" | "/photos" | "/albums";
+  to: "/" | "/camp" | "/association" | "/enseignements" | "/art-passion" | "/photos" | "/albums";
   label: string;
   icon: typeof Home;
 };
@@ -22,13 +31,19 @@ const sections: { title?: string; items: Item[] }[] = [
   {
     items: [
       { to: "/", label: "Accueil", icon: Home },
-      { to: "/camp", label: "Camp biblique", icon: Tent },
       { to: "/association", label: "Association", icon: CalendarHeart },
-      { to: "/enseignements", label: "Enseignements", icon: BookOpen },
     ],
   },
   {
-    title: "Photos et souvenirs",
+    title: "Camp biblique",
+    items: [
+      { to: "/camp", label: "Le camp", icon: Tent },
+      { to: "/enseignements", label: "Enseignements", icon: BookOpen },
+      { to: "/art-passion", label: "Art et passion", icon: Clapperboard },
+    ],
+  },
+  {
+    title: "Photos du camp",
     items: [
       { to: "/photos", label: "Édition précédente", icon: Images },
       { to: "/albums", label: "Albums", icon: UsersRound },

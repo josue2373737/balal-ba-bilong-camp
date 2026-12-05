@@ -1,9 +1,19 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
-import { excerpt, listPublished, type Teaching } from "@/lib/teachings";
+import { AnnouncementsFloat } from "@/components/Announcements";
+import { MeditationSpace } from "@/components/association/MeditationSpace";
+import {
+  CONTEXT_LABEL,
+  excerpt,
+  formatDate,
+  listPublished,
+  type Teaching,
+  type TeachingContext,
+} from "@/lib/teachings";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/enseignements/")({
   head: () => ({
@@ -22,16 +32,24 @@ export const Route = createFileRoute("/enseignements/")({
 
 function TeachingsPage() {
   const q = useQuery({ queryKey: ["teachings"], queryFn: listPublished });
+  const [context, setContext] = useState<TeachingContext>("camp");
+  const shown = (q.data ?? []).filter((t) => t.context === context);
+  if (context === "hors_camp") {
+    shown.sort((a, b) =>
+      (b.published_at ?? b.created_at).localeCompare(a.published_at ?? a.created_at),
+    );
+  }
   const byEdition = new Map<number, Teaching[]>();
-  q.data?.forEach((t) =>
+  shown.forEach((t) =>
     byEdition.set(t.edition_year, [...(byEdition.get(t.edition_year) ?? []), t]),
   );
+  const countOf = (c: TeachingContext) => (q.data ?? []).filter((t) => t.context === c).length;
 
   return (
     <div className="min-h-screen bg-background">
       <header className="night-stage grain relative overflow-hidden">
         <div className="relative mx-auto max-w-4xl px-5 pb-16 pt-16 sm:px-8 md:pb-20 md:pt-24">
-          <p className="soft-rise text-lg font-medium text-accent">Enseignements quotidiens</p>
+          <p className="soft-rise text-lg font-medium text-accent">Camp biblique · Enseignements</p>
           <h1
             className="soft-rise display-lit mt-3 text-[clamp(2.8rem,8vw,5.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em]"
             style={{ "--d": "0.15s", "--lit-line": "0.9em" } as CSSProperties}
@@ -59,7 +77,36 @@ function TeachingsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-5 py-16 sm:px-8">
+      <div className="-mt-8 relative z-10">
+        <MeditationSpace kind="camp" />
+      </div>
+
+      <main className="mx-auto max-w-4xl px-5 pb-32 pt-12 sm:px-8">
+        <div
+          role="tablist"
+          aria-label="Type d'enseignements"
+          className="mb-10 inline-grid grid-cols-2 gap-1 rounded-full bg-secondary p-1"
+        >
+          {(Object.keys(CONTEXT_LABEL) as TeachingContext[]).map((c) => (
+            <button
+              key={c}
+              type="button"
+              role="tab"
+              aria-selected={context === c}
+              onClick={() => setContext(c)}
+              className={cn(
+                "press rounded-full px-4 py-2 text-sm font-medium transition-colors sm:px-6",
+                context === c
+                  ? "bg-primary text-primary-foreground shadow-soft"
+                  : "text-foreground/70 hover:text-foreground",
+              )}
+            >
+              {CONTEXT_LABEL[c]}
+              {q.data && <span className="ml-1.5 opacity-70">{countOf(c)}</span>}
+            </button>
+          ))}
+        </div>
+
         {q.isPending && (
           <div className="space-y-5">
             {[0, 1, 2].map((i) => (
@@ -72,9 +119,11 @@ function TeachingsPage() {
             Les enseignements n’ont pas pu être chargés. Réessayez dans un instant.
           </p>
         )}
-        {q.data && !q.data.length && (
+        {q.data && !shown.length && (
           <p className="rounded-[1.25rem] border border-dashed border-foreground/20 p-10 text-center text-muted-foreground">
-            Les premiers enseignements seront publiés bientôt.
+            {context === "camp"
+              ? "Les enseignements du camp seront publiés bientôt."
+              : "Les enseignements de l'année, hors camp, seront publiés ici."}
           </p>
         )}
 
@@ -84,10 +133,11 @@ function TeachingsPage() {
               id={`edition-${year}`}
               className="flex items-baseline gap-4 text-2xl text-foreground"
             >
-              Édition {year}
+              {context === "camp" ? `Édition ${year}` : year}
               <span className="h-px flex-1 bg-foreground/15" />
               <span className="text-base font-medium text-muted-foreground">
-                {items.length} jour{items.length > 1 ? "s" : ""}
+                {items.length} {context === "camp" ? "jour" : "enseignement"}
+                {items.length > 1 ? "s" : ""}
               </span>
             </h2>
             <ol className="mt-6 space-y-5">
@@ -100,8 +150,14 @@ function TeachingsPage() {
                     style={{ rotate: `${i % 2 ? 0.4 : -0.4}deg` }}
                   >
                     <span className="row-span-3 flex size-16 flex-col items-center justify-center rounded-2xl bg-secondary font-display leading-none text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      <span className="text-xs font-semibold">Jour</span>
-                      <span className="text-2xl font-extrabold">{t.day_number}</span>
+                      {context === "camp" ? (
+                        <>
+                          <span className="text-xs font-semibold">Jour</span>
+                          <span className="text-2xl font-extrabold">{t.day_number}</span>
+                        </>
+                      ) : (
+                        <DateBadge iso={t.published_at ?? t.created_at} />
+                      )}
                     </span>
                     <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <span className="text-2xl font-display font-bold leading-tight text-foreground">
@@ -132,6 +188,20 @@ function TeachingsPage() {
         ))}
       </main>
       <SiteFooter />
+      <AnnouncementsFloat />
     </div>
+  );
+}
+
+function DateBadge({ iso }: { iso: string }) {
+  const d = new Date(iso);
+  return (
+    <>
+      <span className="text-2xl font-extrabold">{d.getDate()}</span>
+      <span className="text-xs font-semibold">
+        {d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")}
+      </span>
+      <span className="sr-only">{formatDate(iso)}</span>
+    </>
   );
 }

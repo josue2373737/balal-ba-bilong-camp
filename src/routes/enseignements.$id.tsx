@@ -44,7 +44,7 @@ function TeachingPage() {
           {t && (
             <>
               <p className="soft-rise mt-10 font-medium text-accent">
-                Édition {t.edition_year}, jour {t.day_number}
+                {t.context === "camp" ? `Édition ${t.edition_year}, jour ${t.day_number}` : "Hors camp biblique"}
               </p>
               <h1
                 className="soft-rise mt-3 text-4xl leading-[1.02] sm:text-6xl"

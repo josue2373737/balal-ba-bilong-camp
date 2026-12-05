@@ -63,7 +63,7 @@ export function LatestTeachings() {
                 >
                   <span className="flex items-baseline justify-between gap-4">
                     <span className="font-display text-sm font-bold text-primary">
-                      Jour {t.day_number}
+                      {t.context === "camp" ? `Jour ${t.day_number}` : "Hors camp"}
                     </span>
                     {t.verse_ref && (
                       <span className="scripture text-right text-primary">{t.verse_ref}</span>

@@ -12,6 +12,7 @@ import { staticPhotos } from "@/lib/static-photos";
 import { ReceptionsAdmin } from "@/components/ReceptionsAdmin";
 import { FinanceAdmin, ProjectsAdmin } from "@/components/association/AssociationAdmin";
 import { AccountsAdmin } from "@/components/AccountsAdmin";
+import { PassionsAdmin } from "@/components/PassionsAdmin";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Administration | Balal ba Bilong" }, { name: "robots", content: "noindex" }] }),
@@ -103,6 +104,7 @@ function Admin() {
       {admin.data === true && !recovery && (
         <div className="mt-8 space-y-6">
           <AccountsAdmin />
+          <PassionsAdmin />
           <ReceptionsAdmin />
           <FinanceAdmin />
           <ProjectsAdmin />

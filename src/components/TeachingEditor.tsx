@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AudioRecorder } from "@/components/AudioRecorder";
 import { transcribeTeaching } from "@/lib/teachings.functions";
-import { DAY_NUMBERS, audioUrl, deleteTeaching, saveTeaching, setStatus, uploadTeachingAudio, type Teaching } from "@/lib/teachings";
+import { CONTEXT_LABEL, DAY_NUMBERS, audioUrl, deleteTeaching, saveTeaching, setStatus, uploadTeachingAudio, type Teaching, type TeachingContext } from "@/lib/teachings";
 
 function savedName(): string { try { return localStorage.getItem("bbc-teacher-name") ?? ""; } catch { return ""; } }
 
@@ -15,6 +15,7 @@ export function TeachingEditor({ teaching, onDone }: { teaching: Teaching | null
   const [status, setSt] = useState<"draft" | "published">(teaching?.status ?? "draft");
   const [year, setYear] = useState(teaching?.edition_year ?? new Date().getFullYear());
   const [day, setDay] = useState(teaching?.day_number ?? 1);
+  const [context, setContext] = useState<TeachingContext>(teaching?.context ?? "camp");
   const [title, setTitle] = useState(teaching?.title ?? "");
   const [verseRef, setVerseRef] = useState(teaching?.verse_ref ?? "");
   const [verseText, setVerseText] = useState(teaching?.verse_text ?? "");
@@ -27,7 +28,7 @@ export function TeachingEditor({ teaching, onDone }: { teaching: Teaching | null
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
 
-  const fields = () => ({ edition_year: year, day_number: day, title, verse_ref: verseRef, verse_text: verseText, author_name: author, body, transcript });
+  const fields = () => ({ context, edition_year: year, day_number: context === "camp" ? day : 1, title, verse_ref: verseRef, verse_text: verseText, author_name: author, body, transcript });
 
   /** Envoie l'audio si besoin puis enregistre les champs. Renvoie l'id. */
   async function persist(): Promise<string> {
@@ -85,14 +86,26 @@ export function TeachingEditor({ teaching, onDone }: { teaching: Teaching | null
         <span className={`rounded-full px-3 py-1 text-xs font-medium ${status === "published" ? "bg-accent text-accent-foreground" : "bg-secondary text-foreground"}`}>{status === "published" ? "Publié" : "Brouillon"}</span>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="space-y-2"><Label htmlFor="t-year">Édition (année)</Label><Input id="t-year" type="number" min={2000} max={2200} value={year} onChange={(e) => setYear(Number(e.target.value))} /></div>
-        <div className="space-y-2">
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Type d’enseignement</legend>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(CONTEXT_LABEL) as TeachingContext[]).map((c) => (
+            <label key={c} className={`cursor-pointer rounded-full border px-4 py-2 text-sm ${context === c ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+              <input type="radio" name="t-context" value={c} checked={context === c} onChange={() => setContext(c)} className="sr-only" />
+              {CONTEXT_LABEL[c]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className={`grid gap-4 ${context === "camp" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+        <div className="space-y-2"><Label htmlFor="t-year">{context === "camp" ? "Édition (année)" : "Année"}</Label><Input id="t-year" type="number" min={2000} max={2200} value={year} onChange={(e) => setYear(Number(e.target.value))} /></div>
+        {context === "camp" && <div className="space-y-2">
           <Label htmlFor="t-day">Jour du camp</Label>
           <select id="t-day" value={day} onChange={(e) => setDay(Number(e.target.value))} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
             {DAY_NUMBERS.map((d) => <option key={d} value={d}>Jour {d}</option>)}
           </select>
-        </div>
+        </div>}
         <div className="space-y-2"><Label htmlFor="t-author">Encadreur</Label><Input id="t-author" value={author} maxLength={120} onChange={(e) => setAuthor(e.target.value)} placeholder="Votre nom" /></div>
       </div>
       <div className="space-y-2"><Label htmlFor="t-title">Titre</Label><Input id="t-title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. : Venez à l’écart" /></div>

@@ -32,9 +32,19 @@ export const meditationSchema = z.object({
 });
 export type MeditationInput = z.input<typeof meditationSchema>;
 
-export async function listMeditations(limit = 12): Promise<Meditation[]> {
+/** Deux espaces distincts : l'Association (membres) et la page Enseignements (toute la famille). */
+export type MeditationKind = "association" | "camp";
+const MED_TABLE: Record<MeditationKind, string> = {
+  association: "association_meditations",
+  camp: "camp_meditations",
+};
+
+export async function listMeditations(
+  limit = 12,
+  kind: MeditationKind = "association",
+): Promise<Meditation[]> {
   const { data, error } = await db
-    .from("association_meditations")
+    .from(MED_TABLE[kind])
     .select(MED_COLS)
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -42,7 +52,11 @@ export async function listMeditations(limit = 12): Promise<Meditation[]> {
   return data as Meditation[];
 }
 
-export async function publishMeditation(input: MeditationInput, audio: Blob | null) {
+export async function publishMeditation(
+  input: MeditationInput,
+  audio: Blob | null,
+  kind: MeditationKind = "association",
+) {
   const parsed = meditationSchema.safeParse(input);
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Données invalides.");
   if (!audio && !parsed.data.verse_text && !parsed.data.message)
@@ -51,13 +65,13 @@ export async function publishMeditation(input: MeditationInput, audio: Blob | nu
   const { data: u } = await db.auth.getUser();
   if (!u.user) throw new Error("Connectez-vous d'abord.");
   const { error } = await db
-    .from("association_meditations")
+    .from(MED_TABLE[kind])
     .insert({ ...parsed.data, audio_path, author_id: u.user.id });
   if (error) throw new Error("La publication a échoué. Réessayez.");
 }
 
-export async function deleteMeditation(id: string) {
-  const { error } = await db.from("association_meditations").delete().eq("id", id);
+export async function deleteMeditation(id: string, kind: MeditationKind = "association") {
+  const { error } = await db.from(MED_TABLE[kind]).delete().eq("id", id);
   if (error) throw new Error("Suppression impossible.");
 }
 

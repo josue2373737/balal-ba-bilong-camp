@@ -11,6 +11,7 @@ import {
   listMeditations,
   meditationDay,
   publishMeditation,
+  type MeditationKind,
 } from "@/lib/association";
 
 function savedName(): string {
@@ -21,10 +22,27 @@ function savedName(): string {
   }
 }
 
-/** Espace encadreur : partager le verset du jour dans l'espace de méditation de l'association. */
-export function MeditationsManager() {
+const TEXT: Record<MeditationKind, { title: string; help: string; done: string }> = {
+  camp: {
+    title: "Méditation du jour (page Enseignements)",
+    help: "Visible par toute la famille, en haut de la page Enseignements, avec les méditations de la semaine.",
+    done: "Méditation partagée : elle apparaît maintenant sur la page Enseignements.",
+  },
+  association: {
+    title: "Verset du jour (association)",
+    help: "Partagé directement dans l'espace « Partage et méditation » de la page Association (membres).",
+    done: "Verset partagé : il apparaît maintenant sur la page Association.",
+  },
+};
+
+/** Espace encadreur : partager le verset du jour (page Enseignements ou Association). */
+export function MeditationsManager({ kind = "association" }: { kind?: MeditationKind }) {
   const qc = useQueryClient();
-  const list = useQuery({ queryKey: ["meditations-teacher"], queryFn: () => listMeditations(10) });
+  const text = TEXT[kind];
+  const list = useQuery({
+    queryKey: ["meditations-teacher", kind],
+    queryFn: () => listMeditations(10, kind),
+  });
   const [open, setOpen] = useState(false);
   const [verseRef, setVerseRef] = useState("");
   const [verseText, setVerseText] = useState("");
@@ -37,8 +55,8 @@ export function MeditationsManager() {
 
   const refresh = () =>
     Promise.all([
-      qc.invalidateQueries({ queryKey: ["meditations-teacher"] }),
-      qc.invalidateQueries({ queryKey: ["meditations"] }),
+      qc.invalidateQueries({ queryKey: ["meditations-teacher", kind] }),
+      qc.invalidateQueries({ queryKey: ["meditations", kind] }),
     ]);
 
   async function submit(e: FormEvent) {
@@ -50,6 +68,7 @@ export function MeditationsManager() {
       await publishMeditation(
         { verse_ref: verseRef, verse_text: verseText, message, author_name: author },
         audio,
+        kind,
       );
       try {
         localStorage.setItem("bbc-teacher-name", author);
@@ -61,7 +80,7 @@ export function MeditationsManager() {
       setMessage("");
       setAudio(null);
       setOpen(false);
-      setInfo("Verset partagé : il apparaît maintenant sur la page Association.");
+      setInfo(text.done);
       await refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -73,7 +92,7 @@ export function MeditationsManager() {
     if (!window.confirm("Retirer ce partage de l'espace de méditation ?")) return;
     setError("");
     try {
-      await deleteMeditation(id);
+      await deleteMeditation(id, kind);
       await refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -84,10 +103,8 @@ export function MeditationsManager() {
     <section className="space-y-4 rounded-md border border-border bg-card p-6 shadow-soft">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl">Verset du jour (association)</h2>
-          <p className="text-sm text-foreground/80">
-            Partagé directement dans l'espace « Partage et méditation » de la page Association.
-          </p>
+          <h2 className="text-2xl">{text.title}</h2>
+          <p className="text-sm text-foreground/80">{text.help}</p>
         </div>
         {!open && (
           <Button onClick={() => setOpen(true)}>
@@ -100,9 +117,9 @@ export function MeditationsManager() {
         <form onSubmit={submit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="m-ref">Verset (référence)</Label>
+              <Label htmlFor={`m-ref-${kind}`}>Verset (référence)</Label>
               <Input
-                id="m-ref"
+                id={`m-ref-${kind}`}
                 required
                 maxLength={200}
                 value={verseRef}
@@ -111,9 +128,9 @@ export function MeditationsManager() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="m-author">Encadreur</Label>
+              <Label htmlFor={`m-author-${kind}`}>Encadreur</Label>
               <Input
-                id="m-author"
+                id={`m-author-${kind}`}
                 maxLength={120}
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
@@ -122,9 +139,9 @@ export function MeditationsManager() {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="m-text">Texte du verset</Label>
+            <Label htmlFor={`m-text-${kind}`}>Texte du verset</Label>
             <Textarea
-              id="m-text"
+              id={`m-text-${kind}`}
               rows={2}
               maxLength={3000}
               value={verseText}
@@ -136,9 +153,9 @@ export function MeditationsManager() {
             <AudioRecorder value={audio} onChange={setAudio} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="m-msg">Petit mot (facultatif)</Label>
+            <Label htmlFor={`m-msg-${kind}`}>Petit mot (facultatif)</Label>
             <Textarea
-              id="m-msg"
+              id={`m-msg-${kind}`}
               rows={3}
               maxLength={4000}
               value={message}
