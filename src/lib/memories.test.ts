@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { validatePhoto, captionSchema } from "./memories";
 
@@ -17,11 +17,18 @@ test("reject empty uploads", () => {
 });
 test("reject captions exceeding 200 characters", () => {
   assert.equal(captionSchema.safeParse("a".repeat(201)).success, false);
-});import { memoryOfTheDay, yearsAgo, validateAudio, commentSchema } from "./memories";
+});
+import { memoryOfTheDay, yearsAgo, validateAudio, commentSchema } from "./memories";
 test("memory of the day is the same all day and changes the next day", () => {
   const items = [1, 2, 3];
-  assert.equal(memoryOfTheDay(items, new Date("2026-11-05T01:00Z")), memoryOfTheDay(items, new Date("2026-11-05T22:00Z")));
-  assert.notEqual(memoryOfTheDay(items, new Date("2026-11-05")), memoryOfTheDay(items, new Date("2026-11-06")));
+  assert.equal(
+    memoryOfTheDay(items, new Date("2026-11-05T01:00Z")),
+    memoryOfTheDay(items, new Date("2026-11-05T22:00Z")),
+  );
+  assert.notEqual(
+    memoryOfTheDay(items, new Date("2026-11-05")),
+    memoryOfTheDay(items, new Date("2026-11-06")),
+  );
 });
 test("years ago uses date or approximate year", () => {
   assert.equal(yearsAgo({ takenOn: "2023-08-24", year: null }, new Date("2026-11-05")), 3);

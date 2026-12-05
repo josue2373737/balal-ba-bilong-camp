@@ -12,6 +12,15 @@ cp .env.example .env
 npm run dev
 ```
 
+## Tests unitaires
+```bash
+npm test          # lance tous les tests une fois
+npm run test:watch  # relance les tests à chaque modification
+```
+Les tests (Vitest) sont à côté du code, dans `src/lib/*.test.ts` : validations des formulaires,
+calculs (finances, dates, annonces), et fonctions qui parlent à Supabase (connexion, publication,
+envoi de vidéos, « J'aime ») avec un faux client Supabase, sans toucher à la vraie base.
+
 ## Déployer (Cloudflare Workers, depuis GitHub)
 - Build command : `npm install --legacy-peer-deps && npm run build`
 - Variables à définir : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
