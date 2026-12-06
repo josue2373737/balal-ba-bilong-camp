@@ -21,6 +21,15 @@ Les tests (Vitest) sont à côté du code, dans `src/lib/*.test.ts` : validation
 calculs (finances, dates, annonces), et fonctions qui parlent à Supabase (connexion, publication,
 envoi de vidéos, « J'aime ») avec un faux client Supabase, sans toucher à la vraie base.
 
+### Tests sur téléphone (de bout en bout)
+```bash
+npm run test:e2e
+```
+Ouvre la vraie page Art et passion dans Google Chrome au format téléphone (Pixel 7 et petit
+écran de 360 px) : galerie, lecture, partage d'une vidéo (durée lue dans le vrai fichier),
+vidéo trop longue, erreurs, « J'admire ». Supabase est simulé (`e2e/supabase-mock.ts`).
+Nécessite Google Chrome installé (`npx playwright install chrome`).
+
 ## Déployer (Cloudflare Workers, depuis GitHub)
 - Build command : `npm install --legacy-peer-deps && npm run build`
 - Variables à définir : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
