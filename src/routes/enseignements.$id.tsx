@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TeachingChat } from "@/components/TeachingChat";
 import { TeachingInteractions } from "@/components/TeachingInteractions";
 import { audioUrl, formatDate, getPublished, isTeacher } from "@/lib/teachings";
 
@@ -44,7 +45,9 @@ function TeachingPage() {
           {t && (
             <>
               <p className="soft-rise mt-10 font-medium text-accent">
-                {t.context === "camp" ? `Édition ${t.edition_year}, jour ${t.day_number}` : "Hors camp biblique"}
+                {t.context === "camp"
+                  ? `Édition ${t.edition_year}, jour ${t.day_number}`
+                  : "Hors camp biblique"}
               </p>
               <h1
                 className="soft-rise mt-3 text-4xl leading-[1.02] sm:text-6xl"
@@ -107,6 +110,7 @@ function TeachingPage() {
             </div>
 
             <TeachingInteractions teaching={t} canModerate={mod.data === true} />
+            <TeachingChat teachingId={t.id} />
           </article>
         </main>
       )}

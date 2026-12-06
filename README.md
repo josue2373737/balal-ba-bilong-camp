@@ -34,6 +34,7 @@ Nécessite Google Chrome installé (`npx playwright install chrome`).
 Coller `supabase/tests/art-passion-droits.sql` dans l'éditeur SQL de Supabase. Il simule la
 famille, un membre, l'admin et un visiteur sans code, puis annule tout. Le résultat s'affiche
 comme une erreur « RAPPORT » : chaque ligne doit commencer par OK.
+Même principe pour la discussion des enseignements : `supabase/tests/chat-droits.sql` (après 0012).
 
 ## Déployer (Cloudflare Workers, depuis GitHub)
 - Build command : `npm install --legacy-peer-deps && npm run build`

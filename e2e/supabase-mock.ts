@@ -32,6 +32,20 @@ export const passion = (id: string, over: Partial<FakePassion> = {}): FakePassio
   ...over,
 });
 
+/** Accès renvoyé par my_access (famille, membre, encadreur…). */
+export type FakeAccess = {
+  kind: "admin" | "member" | "family";
+  teacher: boolean;
+  member: {
+    id: string;
+    full_name: string;
+    username: string;
+    family_id: number | null;
+    title: string;
+    roles: string[];
+  } | null;
+};
+
 /** Ce que la page a envoyé à Supabase pendant le test. */
 export type Recorded = {
   uploads: { path: string; contentType: string | null; body: string }[];
@@ -52,7 +66,7 @@ export async function mockSupabase(
     passions?: FakePassion[];
     listFails?: boolean;
     uploadFails?: boolean;
-    access?: "family" | "none";
+    access?: "family" | "none" | FakeAccess;
   } = {},
 ): Promise<Recorded> {
   const rec: Recorded = { uploads: [], inserts: [], listQueries: [], likes: [] };
@@ -61,7 +75,7 @@ export async function mockSupabase(
   const likes = new Map(rows.map((p) => [p.id, p.likes_count]));
   const liked = new Set<string>();
 
-  if (access === "family") {
+  if (access !== "none") {
     const exp = Math.floor(Date.now() / 1000) + 3600;
     const user = {
       id: "famille-test",
@@ -97,7 +111,9 @@ export async function mockSupabase(
     const method = req.method();
 
     if (path === "/rest/v1/rpc/my_access")
-      return route.fulfill(json({ kind: access, teacher: false, member: null }));
+      return route.fulfill(
+        json(typeof access === "string" ? { kind: access, teacher: false, member: null } : access),
+      );
 
     if (path === "/rest/v1/passions" && method === "GET") {
       rec.listQueries.push(url.search);
