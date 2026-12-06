@@ -1,4 +1,5 @@
 import { useRef, type CSSProperties } from "react";
+import { LivePill } from "@/components/LiveBanner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarHeart, MapPin, Tent } from "lucide-react";
@@ -89,6 +90,7 @@ function Home() {
 
   return (
     <div className="min-h-screen bg-background">
+      <LivePill />
       <header
         ref={hero}
         className="night-stage grain relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden"

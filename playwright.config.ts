@@ -12,6 +12,8 @@ export default defineConfig({
     trace: "retain-on-failure",
     // Google Chrome (comme sur Android) : il sait lire les vidéos MP4 (H.264).
     channel: "chrome",
+    // Caméra et micro simulés pour les tests du live.
+    launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
   },
   projects: [
     { name: "Android (Pixel 7)", use: { ...devices["Pixel 7"], channel: "chrome" } },

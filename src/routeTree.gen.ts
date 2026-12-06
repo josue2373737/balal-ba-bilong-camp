@@ -19,6 +19,7 @@ import { Route as EnseignantRouteImport } from './routes/enseignant'
 import { Route as PhotosRouteImport } from './routes/photos'
 import { Route as EnseignementsIndexRouteImport } from './routes/enseignements.index'
 import { Route as EnseignementsIdRouteImport } from './routes/enseignements.$id'
+import { Route as LiveIdRouteImport } from './routes/live.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const EnseignementsIdRoute = EnseignementsIdRouteImport.update({
   path: '/enseignements/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveIdRoute = LiveIdRouteImport.update({
+  id: '/live/$id',
+  path: '/live/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/enseignant': typeof EnseignantRoute
   '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
+  '/live/$id': typeof LiveIdRoute
   '/enseignements/': typeof EnseignementsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/enseignant': typeof EnseignantRoute
   '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
+  '/live/$id': typeof LiveIdRoute
   '/enseignements': typeof EnseignementsIndexRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/enseignant': typeof EnseignantRoute
   '/photos': typeof PhotosRoute
   '/enseignements/$id': typeof EnseignementsIdRoute
+  '/live/$id': typeof LiveIdRoute
   '/enseignements/': typeof EnseignementsIndexRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/enseignant'
     | '/photos'
     | '/enseignements/$id'
+    | '/live/$id'
     | '/enseignements/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/enseignant'
     | '/photos'
     | '/enseignements/$id'
+    | '/live/$id'
     | '/enseignements'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/enseignant'
     | '/photos'
     | '/enseignements/$id'
+    | '/live/$id'
     | '/enseignements/'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   EnseignantRoute: typeof EnseignantRoute
   PhotosRoute: typeof PhotosRoute
   EnseignementsIdRoute: typeof EnseignementsIdRoute
+  LiveIdRoute: typeof LiveIdRoute
   EnseignementsIndexRoute: typeof EnseignementsIndexRoute
 }
 
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnseignementsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live/$id': {
+      id: '/live/$id'
+      path: '/live/$id'
+      fullPath: '/live/$id'
+      preLoaderRoute: typeof LiveIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   EnseignantRoute: EnseignantRoute,
   PhotosRoute: PhotosRoute,
   EnseignementsIdRoute: EnseignementsIdRoute,
+  LiveIdRoute: LiveIdRoute,
   EnseignementsIndexRoute: EnseignementsIndexRoute,
 }
 export const routeTree = rootRouteImport

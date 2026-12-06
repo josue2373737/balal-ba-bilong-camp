@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { AnnouncementsFloat } from "@/components/Announcements";
+import { LiveCard } from "@/components/LiveBanner";
 import { MeditationSpace } from "@/components/association/MeditationSpace";
 import {
   CONTEXT_LABEL,
@@ -82,6 +83,7 @@ function TeachingsPage() {
       </div>
 
       <main className="mx-auto max-w-4xl px-5 pb-32 pt-12 sm:px-8">
+        <LiveCard />
         <div
           role="tablist"
           aria-label="Type d'enseignements"
