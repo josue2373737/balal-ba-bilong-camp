@@ -30,6 +30,11 @@ Ouvre la vraie page Art et passion dans Google Chrome au format téléphone (Pix
 vidéo trop longue, erreurs, « J'admire ». Supabase est simulé (`e2e/supabase-mock.ts`).
 Nécessite Google Chrome installé (`npx playwright install chrome`).
 
+### Droits sur la vraie base Supabase
+Coller `supabase/tests/art-passion-droits.sql` dans l'éditeur SQL de Supabase. Il simule la
+famille, un membre, l'admin et un visiteur sans code, puis annule tout. Le résultat s'affiche
+comme une erreur « RAPPORT » : chaque ligne doit commencer par OK.
+
 ## Déployer (Cloudflare Workers, depuis GitHub)
 - Build command : `npm install --legacy-peer-deps && npm run build`
 - Variables à définir : `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
