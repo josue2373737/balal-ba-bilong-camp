@@ -2,7 +2,14 @@
 // Secrets à définir dans Supabase : LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET.
 // SUPABASE_URL, SUPABASE_ANON_KEY et SUPABASE_SERVICE_ROLE_KEY sont fournis par Supabase.
 import { createClient } from "@supabase/supabase-js";
-import { CORS, handle, type Caller, type Deps, type LiveRow } from "./handler.ts";
+import {
+  CORS,
+  handle,
+  subFromAuthorization,
+  type Caller,
+  type Deps,
+  type LiveRow,
+} from "./handler.ts";
 import { livekitDeps } from "./livekit-deps.ts";
 
 const env = (k: string) => {
@@ -40,21 +47,22 @@ async function serve(req: Request): Promise<Response> {
       apiSecret: env("LIVEKIT_API_SECRET"),
     }),
     async caller(authorization): Promise<Caller | null> {
-      if (!authorization) return null;
+      const uid = subFromAuthorization(authorization);
+      if (!uid || !authorization) return null;
       const user = createClient(url, env("SUPABASE_ANON_KEY"), {
         global: { headers: { Authorization: authorization } },
         auth: { persistSession: false },
       });
-      const { data: u } = await user.auth.getUser();
-      if (!u.user) return null;
-      const { data: access } = await user.rpc("my_access");
+      // La base vérifie le jeton (signature, expiration) avant de répondre.
+      const { data: access, error } = await user.rpc("my_access");
+      if (error || !access) return null;
       const a = (access ?? {}) as {
         kind?: string;
         teacher?: boolean;
         member?: { full_name?: string } | null;
       };
       return {
-        uid: u.user.id,
+        uid,
         family: !!a.kind && a.kind !== "none",
         teacher: a.teacher === true,
         memberName: a.member?.full_name ?? null,

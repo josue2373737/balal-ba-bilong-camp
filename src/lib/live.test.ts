@@ -90,6 +90,14 @@ describe("appels à la fonction serveur", () => {
     await expect(live.startLive("x")).rejects.toThrow("Un live est déjà en cours.");
   });
 
+  test("connexion fermée ailleurs (401) : on demande de recharger et se reconnecter", async () => {
+    sb.state.result = {
+      data: null,
+      error: { context: new Response(JSON.stringify({ error: "x" }), { status: 401 }) },
+    };
+    await expect(live.endLive("L1")).rejects.toThrow("Ta connexion a expiré");
+  });
+
   test("serveur injoignable : message générique", async () => {
     sb.state.result = { data: null, error: new Error("Failed to fetch") };
     await expect(live.joinLive("L1", "Paul")).rejects.toThrow("Vérifie ta connexion");

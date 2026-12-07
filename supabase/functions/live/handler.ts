@@ -144,6 +144,31 @@ function requireTeacher(c: Caller, msg = "Réservé aux encadreurs.") {
   if (!c.teacher) throw new HttpError(403, msg);
 }
 
+/**
+ * Identifiant de l'utilisateur lu dans son jeton (« sub »). Le jeton est vérifié deux fois :
+ * par la passerelle Supabase (verify_jwt) puis par la base quand on appelle my_access avec lui.
+ * On ne passe pas par auth.getUser(), qui échoue si la session a été fermée ailleurs
+ * (déconnexion dans un autre onglet) alors que le jeton est encore valable.
+ */
+export function subFromAuthorization(authorization: string | null): string | null {
+  const m = /^Bearer\s+([^.\s]+)\.([^.\s]+)\.[^.\s]+$/.exec(authorization ?? "");
+  if (!m) return null;
+  try {
+    const b64 = m[2]!.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes)) as {
+      sub?: unknown;
+      role?: unknown;
+    };
+    return typeof payload.sub === "string" && payload.sub && payload.role === "authenticated"
+      ? payload.sub
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export const identityOf = (caller: Caller, device: string) => `${caller.uid.slice(0, 8)}-${device}`;
 
 async function tokenFor(deps: Deps, caller: Caller, live: LiveRow, name: string, device: string) {

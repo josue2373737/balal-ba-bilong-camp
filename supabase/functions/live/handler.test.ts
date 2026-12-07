@@ -6,6 +6,7 @@ import {
   handle,
   roleOf,
   speakerCount,
+  subFromAuthorization,
   type Caller,
   type Deps,
   type LiveRow,
@@ -430,6 +431,31 @@ describe("terminer le live", () => {
     deps.endLive = end;
     expect(r.status).toBe(500);
     expect(r.body["error"]).not.toContain("base");
+  });
+});
+
+describe("lecture du jeton de connexion", () => {
+  const b64url = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const jwt = (payload: object) =>
+    `Bearer ${b64url({ alg: "ES256" })}.${b64url(payload)}.signature`;
+
+  test("utilisateur connecté : son identifiant est lu dans le jeton", () => {
+    expect(subFromAuthorization(jwt({ sub: "7bc00d71-a4eb", role: "authenticated" }))).toBe(
+      "7bc00d71-a4eb",
+    );
+  });
+
+  test("clé publique (anon), jeton sans identifiant ou illisible : refusé", () => {
+    expect(subFromAuthorization(jwt({ role: "anon" }))).toBeNull();
+    expect(subFromAuthorization(jwt({ sub: "x", role: "anon" }))).toBeNull();
+    expect(subFromAuthorization("Bearer pas-un-jeton")).toBeNull();
+    expect(subFromAuthorization(`Bearer a.${"!!"}.c`)).toBeNull();
+    expect(subFromAuthorization(null)).toBeNull();
+  });
+
+  test("identifiant avec caractères base64url (- et _) bien décodé", () => {
+    const sub = "ü??>>~~~é";
+    expect(subFromAuthorization(jwt({ sub, role: "authenticated" }))).toBe(sub);
   });
 });
 

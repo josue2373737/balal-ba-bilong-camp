@@ -62,7 +62,9 @@ async function callLive<T>(body: Record<string, unknown>): Promise<T> {
   if (error) {
     let message = "Le service de live ne répond pas. Vérifie ta connexion.";
     const ctx = (error as { context?: unknown }).context;
-    if (ctx instanceof Response) {
+    if (ctx instanceof Response && ctx.status === 401) {
+      message = "Ta connexion a expiré : recharge la page et reconnecte-toi.";
+    } else if (ctx instanceof Response) {
       try {
         const j = (await ctx.json()) as { error?: string };
         if (j.error) message = j.error;
