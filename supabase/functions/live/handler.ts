@@ -167,7 +167,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       try {
         await deps.roomExists("controle-sante");
         return json({ livekit: "ok" });
-      } catch {
+      } catch (e) {
+        console.error("Contrôle de santé LiveKit :", e);
         return json({ livekit: "erreur" }, 502);
       }
     }
