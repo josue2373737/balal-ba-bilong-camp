@@ -162,6 +162,15 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
   try {
+    // Contrôle de santé : dit seulement si LiveKit accepte les clés (aucune donnée renvoyée).
+    if (new URL(req.url).searchParams.get("sante") === "1") {
+      try {
+        await deps.roomExists("controle-sante");
+        return json({ livekit: "ok" });
+      } catch {
+        return json({ livekit: "erreur" }, 502);
+      }
+    }
     const caller = await deps.caller(req.headers.get("Authorization"));
     if (!caller || !caller.family) throw new HttpError(401, "Entre d'abord avec le code familial.");
 

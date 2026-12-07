@@ -2,7 +2,7 @@
 // Secrets à définir dans Supabase : LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET.
 // SUPABASE_URL, SUPABASE_ANON_KEY et SUPABASE_SERVICE_ROLE_KEY sont fournis par Supabase.
 import { createClient } from "@supabase/supabase-js";
-import { handle, type Caller, type Deps, type LiveRow } from "./handler.ts";
+import { CORS, handle, type Caller, type Deps, type LiveRow } from "./handler.ts";
 import { livekitDeps } from "./livekit-deps.ts";
 
 const env = (k: string) => {
@@ -14,6 +14,20 @@ const env = (k: string) => {
 const COLS = "id, title, host_id, host_name, room_name, status, started_at";
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    return await serve(req);
+  } catch (e) {
+    // Secret manquant ou autre erreur de démarrage : message clair, lisible par le navigateur.
+    console.error(e);
+    return new Response(
+      JSON.stringify({ error: "Le live n'est pas encore configuré. Préviens l'administrateur." }),
+      { status: 503, headers: { ...CORS, "Content-Type": "application/json" } },
+    );
+  }
+});
+
+async function serve(req: Request): Promise<Response> {
   const url = env("SUPABASE_URL");
   const admin = createClient(url, env("SUPABASE_SERVICE_ROLE_KEY"), {
     auth: { persistSession: false },
@@ -79,4 +93,4 @@ Deno.serve(async (req) => {
   };
 
   return handle(req, deps);
-});
+}

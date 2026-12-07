@@ -153,6 +153,32 @@ describe("accès", () => {
   });
 });
 
+describe("contrôle de santé", () => {
+  const sante = () =>
+    handle(
+      new Request("https://x/functions/v1/live?sante=1", { method: "POST", body: "{}" }),
+      deps,
+    );
+
+  test("LiveKit accepte les clés : ok, sans rien révéler d'autre", async () => {
+    state.caller = null;
+    const res = await sante();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ livekit: "ok" });
+  });
+
+  test("clés refusées par LiveKit : erreur", async () => {
+    const exists = deps.roomExists;
+    deps.roomExists = async () => {
+      throw new Error("401 unauthorized");
+    };
+    const res = await sante();
+    deps.roomExists = exists;
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ livekit: "erreur" });
+  });
+});
+
 describe("lancer un live", () => {
   test("un encadreur lance le live : il devient animateur, avec caméra et micro", async () => {
     state.caller = TEACHER;
