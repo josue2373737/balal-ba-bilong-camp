@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut, Plus } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { signOut } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { AuthGate } from "@/components/AuthGate";
 import { TeachingEditor } from "@/components/TeachingEditor";
@@ -36,7 +36,7 @@ function TeacherArea() {
     return (
       <div className="mt-8 space-y-4">
         <p role="alert" className="text-destructive">Ce compte n’est pas encore encadreur. Demandez à l’administrateur de vous ajouter.</p>
-        <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> Se déconnecter</Button>
+        <Button variant="outline" onClick={() => void signOut()}><LogOut /> Se déconnecter</Button>
       </div>
     );
   }
@@ -55,7 +55,7 @@ function TeacherArea() {
           <h2 className="pt-4 text-2xl">Enseignements</h2>
           <div className="flex flex-wrap gap-3">
             <Button onClick={() => setEditing("new")}><Plus /> Nouvel enseignement</Button>
-            <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> Se déconnecter</Button>
+            <Button variant="outline" onClick={() => void signOut()}><LogOut /> Se déconnecter</Button>
           </div>
           {list.isError && <p role="alert" className="text-sm text-destructive">La liste n’a pas pu être chargée.</p>}
           <ul className="space-y-3">

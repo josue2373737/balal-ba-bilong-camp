@@ -77,8 +77,13 @@ function signInMessage(raw: string, fallback: string) {
   return fallback;
 }
 
+/**
+ * Déconnexion de CE téléphone seulement. Le compte familial est partagé par toute la famille :
+ * une déconnexion « globale » (par défaut dans Supabase) fermerait la session de tous les
+ * téléphones, qui devraient retaper le code familial.
+ */
 export async function signOut() {
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
 }
 
 /** Session Supabase en cours (null tant que le navigateur n'a pas répondu : ready = false). */

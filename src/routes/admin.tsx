@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoaderCircle, LogOut, ScanFace } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { signOut } from "@/lib/access";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -115,7 +116,7 @@ function Admin() {
             <Button onClick={analyze} disabled={busy}>{busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <ScanFace />} Analyser les photos existantes</Button>
             {progress && <p role="status" className="text-sm text-foreground">{progress}</p>}
           </section>
-          <Button variant="outline" onClick={() => supabase.auth.signOut()}><LogOut /> Se déconnecter</Button>
+          <Button variant="outline" onClick={() => void signOut()}><LogOut /> Se déconnecter</Button>
         </div>
       )}
       {info && <p role="status" className="mt-4 text-sm text-foreground">{info}</p>}

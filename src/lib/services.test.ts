@@ -67,7 +67,7 @@ vi.stubGlobal("localStorage", {
   clear: () => store.clear(),
 });
 
-const { signInFamily, signInMember, saveMember, FAMILY_EMAIL, memberEmail } =
+const { signInFamily, signInMember, saveMember, signOut, FAMILY_EMAIL, memberEmail } =
   await import("./access");
 const { publishAnnouncement } = await import("./announcements");
 const { submitPassion, toggleAdmire, admiredIds } = await import("./passions");
@@ -126,6 +126,14 @@ describe("entrée dans l'application", () => {
     await expect(signInMember("josue", "0000")).rejects.toThrow(
       "Identifiant ou code PIN incorrect.",
     );
+  });
+});
+
+describe("déconnexion", () => {
+  test("ne déconnecte que ce téléphone (le compte familial est partagé par toute la famille)", async () => {
+    sb.client.auth.signOut.mockClear();
+    await signOut();
+    expect(sb.client.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 });
 
